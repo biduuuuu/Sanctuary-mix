@@ -1,0 +1,3516 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SanctuaryMix — Church FOH Volunteer Assistant</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --booth-bg: #0a0d12;
+      --booth-surface: #121720;
+      --booth-surface-alt: #0e131b;
+      --booth-border: #212936;
+      --booth-text: #dce3ec;
+      --booth-muted: #8b98a9;
+      --booth-accent: #5eead4;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--booth-bg);
+      color: var(--booth-text);
+      letter-spacing: 0.01em;
+    }
+    /* Soothing low-glare FOH booth overrides */
+    .bg-slate-950, .bg-slate-950\/90, .bg-slate-950\/80, .bg-slate-950\/70, .bg-slate-950\/60 {
+      background-color: #0c1017 !important;
+    }
+    .bg-slate-900, .bg-slate-900\/90, .bg-slate-900\/80, .bg-slate-900\/70 {
+      background-color: #131923 !important;
+    }
+    .border-slate-800, .border-slate-800\/80, .border-slate-800\/70 {
+      border-color: #202836 !important;
+    }
+    .text-white {
+      color: #e4eaf2 !important;
+    }
+    .text-slate-200 {
+      color: #cbd5e1 !important;
+    }
+    .text-slate-300 {
+      color: #b4c0cf !important;
+    }
+    .text-slate-400 {
+      color: #8492a6 !important;
+    }
+    .text-sky-400 {
+      color: #67d4c8 !important;
+    }
+    .border-sky-400, .border-sky-500 {
+      border-color: #4db8ac !important;
+    }
+    .bg-sky-500 {
+      background-color: #4db8ac !important;
+    }
+    .bg-sky-500\/10, .bg-sky-500\/15 {
+      background-color: rgba(77, 184, 172, 0.11) !important;
+    }
+    .bg-emerald-500 {
+      background-color: #52b788 !important;
+    }
+    .text-emerald-400, .text-emerald-300 {
+      color: #74c69d !important;
+    }
+    .text-amber-400, .text-amber-300 {
+      color: #e0b354 !important;
+    }
+    .text-rose-400, .text-rose-300 {
+      color: #e07a7a !important;
+    }
+    input[type="range"].console-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].console-slider::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #1e293b;
+      border: 1px solid #334155;
+    }
+    input[type="range"].console-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 6px;
+      background: #5eead4;
+      border: 2px solid #134e4a;
+      margin-top: -7px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+    input[type="range"].console-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+      background: #7dd3fc;
+    }
+    input[type="range"].console-slider.amber-thumb::-webkit-slider-thumb {
+      background: #f59e0b;
+      border-color: #fef3c7;
+    }
+    input[type="range"].console-slider.emerald-thumb::-webkit-slider-thumb {
+      background: #10b981;
+      border-color: #d1fae5;
+    }
+    .led-segment {
+      transition: opacity 0.06s ease;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- ==================== PRE-LAUNCH USER SETTINGS & PCO SYNC ==================== -->
+  <section id="prelaunch-settings" class="min-h-screen flex items-center justify-center px-4 py-8">
+    <div class="max-w-4xl w-full bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-8 shadow-2xl space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-800">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-teal-600 to-slate-700 flex items-center justify-center shadow-lg">
+            <i data-lucide="sliders-vertical" class="w-6 h-6 text-white"></i>
+          </div>
+          <div>
+            <h1 class="text-xl sm:text-2xl font-bold text-white tracking-tight">SanctuaryMix — Booth Setup</h1>
+            <p class="text-xs sm:text-sm text-slate-400">Choose your volunteer mix profile &amp; sync Planning Center before going live.</p>
+          </div>
+        </div>
+        <button id="btn-skip-to-app" type="button" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 border border-slate-700 transition">
+          Skip to Console →
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Left: Volunteer Profile & Personal Worship Mix Notes -->
+        <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-sky-400 uppercase tracking-wider flex items-center gap-2">
+              <i data-lucide="user-check" class="w-4 h-4"></i>
+              <span>1. Volunteer Profile &amp; Mix Notes</span>
+            </h2>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label for="user-profile-select" class="block text-xs font-medium text-slate-400 mb-1">Active FOH Volunteer</label>
+              <div class="flex gap-2">
+                <select id="user-profile-select" class="flex-1 bg-slate-900 border border-slate-700 text-slate-200 text-xs sm:text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-sky-500">
+                  <option value="Default FOH">Default FOH Volunteer</option>
+                  <option value="Lead Tech">Lead Tech</option>
+                  <option value="Sunday Team A">Sunday Team A</option>
+                  <option value="Sunday Team B">Sunday Team B</option>
+                </select>
+                <input id="user-new-profile" type="text" placeholder="+ New name" class="w-28 bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-xl px-2.5 py-2 focus:outline-none focus:border-sky-500" />
+                <button id="btn-add-profile" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 transition">Add</button>
+              </div>
+            </div>
+
+            <div>
+              <label for="user-mix-notes" class="block text-xs font-medium text-slate-400 mb-1">Personal Worship Mix &amp; Room Notes (Saved per Volunteer)</label>
+              <textarea id="user-mix-notes" rows="4" placeholder="e.g., Keep Mic 1 (Lead) +2 dB @ 3.5kHz; cut 260Hz on Lapel mic; keep Guitar 1 muted in LR until chorus..." class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs text-slate-200 focus:outline-none focus:border-sky-500"></textarea>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                <input id="pref-headphones-lock" type="checkbox" checked class="w-4 h-4 rounded accent-amber-500" />
+                <span>Keep Reference Tones Safe-Locked (Headphone Check)</span>
+              </label>
+              <button id="btn-save-profile" type="button" class="px-3 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 text-xs font-semibold whitespace-nowrap transition">Save Notes</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Planning Center Account & Mic 1 Lead / BGV Sync -->
+        <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-2">
+              <i data-lucide="calendar-check" class="w-4 h-4"></i>
+              <span>2. Planning Center &amp; Mic Schedule</span>
+            </h2>
+            <button id="btn-prelaunch-pco-sample" type="button" class="text-[11px] font-semibold text-emerald-300 hover:underline">Load Sample Schedule</button>
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input id="prelaunch-pco-org" type="text" placeholder="Church / PCO Campus Name" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-400" />
+              <input id="prelaunch-pco-proxy" type="text" placeholder="PCO Proxy URL (optional https://...)" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-emerald-400" />
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 space-y-2">
+              <div class="text-[11px] font-bold uppercase text-slate-400">Vocal Mic Assignments (Synced to X32 Ch 17–20)</div>
+              <div id="prelaunch-mic-assignments" class="grid grid-cols-2 gap-2 text-xs"></div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button id="btn-prelaunch-pco-sync" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold transition">
+                Sync PCO &amp; Update X32 Mics
+              </button>
+              <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 cursor-pointer transition">
+                <i data-lucide="upload" class="w-3.5 h-3.5 text-sky-400"></i>
+                <span>Import PCO CSV</span>
+                <input id="prelaunch-pco-csv" type="file" accept=".csv,.txt" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Enter FOH Console Action -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 border-t border-slate-800">
+        <p class="text-xs text-slate-400">Active Rig: <strong class="text-slate-200">Behringer X32 • S16 Stagebox • X-Dante</strong> (<span id="prelaunch-scene-tag">trial scene.scn</span>)</p>
+        <button id="btn-enter-console" type="button" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/20 transition">
+          <span>Enter FOH Console</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col">
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-600 to-slate-700 flex items-center justify-center shadow-lg shadow-sky-500/20">
+          <i data-lucide="sliders-vertical" class="w-5 h-5 text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight">SanctuaryMix</h1>
+          <p class="text-xs text-slate-400">Behringer X32 • S16 Stagebox • X-Dante Rig</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btn-open-settings" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 text-xs font-semibold transition">
+          <i data-lucide="settings" class="w-3.5 h-3.5 text-sky-400"></i>
+          <span id="header-volunteer-label">Default FOH</span>
+        </button>
+        <div id="checklist-badge" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-xs text-slate-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span id="header-progress-text">Checklist: 0/12</span>
+        </div>
+        <button id="btn-quick-panic" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 text-xs font-semibold transition">
+          <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>
+          <span>Feedback SOS</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Primary Tabs -->
+    <nav class="max-w-6xl mx-auto px-4 flex gap-1 overflow-x-auto no-scrollbar" aria-label="Main sections">
+      <button type="button" data-tab="fixer" class="tab-btn active flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 border-sky-400 text-sky-400 whitespace-nowrap transition">
+        <i data-lucide="ear" class="w-4 h-4"></i>
+        <span>Live Fixer</span>
+      </button>
+      <button type="button" data-tab="cheatsheet" class="tab-btn flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition">
+        <i data-lucide="book-open" class="w-4 h-4"></i>
+        <span>Channel Cheat Sheet</span>
+      </button>
+      <button type="button" data-tab="simulator" class="tab-btn flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition">
+        <i data-lucide="audio-waveform" class="w-4 h-4"></i>
+        <span>Mix &amp; Ear Trainer</span>
+      </button>
+      <button type="button" data-tab="nosignal" class="tab-btn flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition">
+        <i data-lucide="cable" class="w-4 h-4"></i>
+        <span>No Signal / X32</span>
+      </button>
+      <button type="button" data-tab="rta" class="tab-btn flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition">
+        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+        <span>RTA &amp; EQ Advisor</span>
+      </button>
+      <button type="button" data-tab="checklist" class="tab-btn flex items-center gap-2 px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition">
+        <i data-lucide="check-square" class="w-4 h-4"></i>
+        <span>Sunday Checklist</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+
+    <!-- ==================== TAB 1: LIVE FIXER ==================== -->
+    <section id="tab-fixer" class="tab-panel space-y-6">
+      <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+          <div>
+            <h2 class="text-lg font-bold text-white">What are you hearing right now?</h2>
+            <p class="text-sm text-slate-400">Pick a symptom and optional channel to get immediate, safe board moves.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="fixer-source-select" class="text-xs font-medium text-slate-400">Source:</label>
+            <select id="fixer-source-select" class="bg-slate-950 border border-slate-700 text-slate-200 text-sm rounded-lg px-3 py-1.5 focus:outline-none focus:border-sky-500">
+              <option value="all">Any / Full Mix</option>
+              <option value="vocals">Worship Vocals</option>
+              <option value="pastor">Pastor / Speaking Mic</option>
+              <option value="acoustic">Acoustic Guitar</option>
+              <option value="electric">Electric Guitar</option>
+              <option value="bass">Bass / Kick</option>
+              <option value="keys">Keys / Pads</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="symptom-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+
+      <div id="fixer-result-card" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl"></div>
+
+      <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-white uppercase tracking-wider">Quick Frequency Map (Reference Tones)</h3>
+            <p class="text-xs text-slate-400">Helps you identify which frequency is ringing or muddying your room.</p>
+          </div>
+          <div class="flex items-center gap-2 self-start sm:self-auto">
+            <button id="btn-toggle-tone-lock" type="button" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-xs text-amber-300 font-semibold transition">
+              <i data-lucide="headphones" class="w-3.5 h-3.5"></i>
+              <span id="tone-lock-label">Safe-Locked (No Headphones)</span>
+            </button>
+            <button id="btn-stop-tone" type="button" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 font-medium border border-slate-700 transition">
+              Stop Tone
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200">
+          <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-400 shrink-0"></i>
+          <span><strong>Headphone Check:</strong> Playing a reference tone sends audio out of this device. Make sure you have <strong>headphones on</strong> (or this computer muted from the main PA) so you don’t distract the sanctuary.</span>
+        </div>
+
+        <div id="freq-map-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: CHANNEL CHEAT SHEET ==================== -->
+    <section id="tab-cheatsheet" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-4 bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-3 px-1">Select Input Channel</h2>
+          <div id="channel-list" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-1 gap-2"></div>
+        </div>
+
+        <div class="lg:col-span-8 space-y-5">
+          <div id="channel-detail-card" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: MIX & EAR TRAINER ==================== -->
+    <section id="tab-simulator" class="tab-panel hidden space-y-6">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-3">
+          <button id="btn-sim-play" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/20 transition">
+            <i data-lucide="play" class="w-4 h-4"></i>
+            <span>Start Band Loop</span>
+          </button>
+          <button id="btn-sim-reset" type="button" class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span>Reset Flat</span>
+          </button>
+          <div class="flex items-center gap-2 pl-2 border-l border-slate-800">
+            <span class="text-xs text-slate-400 font-medium">Challenge:</span>
+            <select id="sim-challenge-select" class="bg-slate-950 border border-slate-700 text-slate-200 text-xs sm:text-sm rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-sky-500">
+              <option value="free">Free Mix Practice</option>
+              <option value="muddy">Fix 1: Muddy &amp; Boomy Room</option>
+              <option value="buried">Fix 2: Vocal Buried by Band</option>
+              <option value="harsh">Fix 3: Harsh &amp; Thin Mix</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <div id="sim-score-box" class="hidden items-center gap-2 px-3 py-1.5 rounded-xl bg-sky-500/10 border border-sky-500/30">
+            <span class="text-xs text-sky-300 font-medium">Mix Balance:</span>
+            <span id="sim-score-value" class="text-sm font-bold text-sky-400">--%</span>
+          </div>
+          <div class="flex items-center gap-2 bg-slate-950 px-3 py-2 rounded-xl border border-slate-800">
+            <span class="text-[11px] font-bold text-slate-400 uppercase">Main LR</span>
+            <div id="master-meter" class="flex items-center gap-1"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="sim-challenge-banner" class="hidden bg-amber-500/10 border border-amber-500/30 rounded-xl px-4 py-3 text-sm text-amber-200 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="target" class="w-4 h-4 text-amber-400 shrink-0"></i>
+          <span id="sim-challenge-desc"></span>
+        </div>
+        <button id="btn-sim-hint" type="button" class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 text-xs font-semibold transition">
+          Show Hint
+        </button>
+      </div>
+
+      <div id="console-channels" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+    </section>
+
+    <!-- ==================== TAB 4: SUNDAY CHECKLIST ==================== -->
+    <section id="tab-checklist" class="tab-panel hidden space-y-6">
+      <!-- Planning Center Services Integration -->
+      <div class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-300">
+              <i data-lucide="calendar-check" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-lg font-bold text-white">Planning Center Services — Sunday Plan</h2>
+              <p class="text-xs text-slate-400">Import your PCO schedule or paste the plan/roster to generate FOH cues and label your X32 channels.</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-pco-sample" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-semibold transition">
+              Load Sample PCO Plan
+            </button>
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 cursor-pointer transition">
+              <i data-lucide="upload" class="w-3.5 h-3.5 text-sky-400"></i>
+              <span>Import PCO CSV</span>
+              <input id="pco-file-input" type="file" accept=".csv,.txt" class="hidden" />
+            </label>
+            <button id="btn-pco-toggle-import" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700 transition">
+              Paste Plan / API
+            </button>
+          </div>
+        </div>
+
+        <!-- Collapsible Paste & API Sync Drawer -->
+        <div id="pco-import-drawer" class="hidden bg-slate-950/90 border border-slate-800 rounded-xl p-4 space-y-3">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <label for="pco-paste-box" class="block text-xs font-bold text-slate-300">Paste from Planning Center (Order of Service &amp; Team)</label>
+              <textarea id="pco-paste-box" rows="4" placeholder="Example:&#10;Lead Vocal: Sarah&#10;BGV 1: Marcus&#10;Acoustic: Caleb&#10;Keys: Hannah&#10;Pastor: Pastor John&#10;---&#10;1. Goodness of God (Key: A)&#10;2. Build My Life (Key: G)&#10;3. Sermon (Pastor John)" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-400"></textarea>
+              <button id="btn-pco-parse" type="button" class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition">
+                Apply Pasted Plan to FOH &amp; X32
+              </button>
+            </div>
+
+            <div class="space-y-2">
+              <div class="text-xs font-bold text-slate-300">Optional: Live PCO API Sync (via Proxy URL)</div>
+              <p class="text-[11px] text-slate-400 leading-relaxed">Planning Center’s API requires a small server/proxy (like a Cloudflare Worker or Apps Script) for browser CORS. Enter your proxy endpoint + Plan ID to pull live.</p>
+              <input id="pco-proxy-url" type="text" placeholder="https://your-pco-proxy.workers.dev/plan/12345" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-sky-400" />
+              <button id="btn-pco-api-sync" type="button" class="px-3.5 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 text-xs font-semibold transition">
+                Sync from PCO Proxy
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Service Cue Sheet & Roster -->
+        <div id="pco-plan-display" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-7 bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 id="pco-plan-title" class="text-xs font-bold uppercase tracking-wider text-emerald-400">Sunday Order of Service (FOH Cues)</h3>
+              <span id="pco-plan-date" class="text-[11px] text-slate-400">Sample Plan</span>
+            </div>
+            <div id="pco-cue-list" class="space-y-2"></div>
+          </div>
+
+          <div class="lg:col-span-5 bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-sky-400">Band &amp; Vocal Roster</h3>
+              <button id="btn-pco-sync-x32" type="button" class="text-[11px] font-semibold text-sky-300 hover:text-sky-200 underline">Sync to X32 Patch</button>
+            </div>
+            <div id="pco-roster-list" class="space-y-1.5"></div>
+          </div>
+        </div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+          <div>
+            <h2 class="text-lg font-bold text-white">Sunday Morning FOH Workflow</h2>
+            <p class="text-sm text-slate-400">Follow these steps in order before doors open so nothing surprises you.</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="checklist-percent" class="text-sm font-bold text-emerald-400">0% Complete</span>
+            <button id="btn-reset-checklist" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 border border-slate-700 transition">
+              Reset for Next Sunday
+            </button>
+          </div>
+        </div>
+
+        <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800 mb-6">
+          <div id="checklist-progress-bar" class="h-full bg-gradient-to-r from-sky-500 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <div id="checklist-container" class="space-y-6"></div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4">
+          <div class="flex items-center gap-2 text-sky-400 font-bold text-sm mb-1.5">
+            <i data-lucide="gauge" class="w-4 h-4"></i>
+            <span>Gain Staging Target</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">Set preamp gain so normal playing hits <strong>-18 dBFS to -12 dBFS</strong> (top of green / bottom of yellow). Never let channels hit red (clipping).</p>
+        </div>
+        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4">
+          <div class="flex items-center gap-2 text-emerald-400 font-bold text-sm mb-1.5">
+            <i data-lucide="volume-2" class="w-4 h-4"></i>
+            <span>Sanctuary Volume (SPL)</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">Aim for <strong>85–90 dBA</strong> (slow) for contemporary worship and <strong>68–74 dBA</strong> for spoken word/sermon so everyone can sing comfortably.</p>
+        </div>
+        <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4">
+          <div class="flex items-center gap-2 text-amber-400 font-bold text-sm mb-1.5">
+            <i data-lucide="scissors" class="w-4 h-4"></i>
+            <span>Cut Before You Boost</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">If a channel sounds muddy or harsh, <strong>cut the problem frequency</strong> by 3–5 dB instead of boosting highs. Cutting creates clarity without adding feedback risk.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: NO SIGNAL / X32 TROUBLESHOOTER ==================== -->
+    <section id="tab-nosignal" class="tab-panel hidden space-y-6">
+      <!-- Signal Flow Diagnostic Wizard -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-bold text-white">No Signal / Dead Mic Troubleshooter (Behringer X32 + Stage Box)</h2>
+            <p class="text-sm text-slate-400">Follow the signal from stage to FOH in order so you find the break in under 60 seconds.</p>
+          </div>
+          <button id="btn-nosig-reset" type="button" class="self-start md:self-auto px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 border border-slate-700 transition">
+            Reset Steps
+          </button>
+        </div>
+
+        <!-- Issue Type Picker -->
+        <div id="nosig-type-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
+
+        <!-- Step-by-Step X32 Signal Path -->
+        <div id="nosig-steps-card" class="bg-slate-950/70 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3"></div>
+      </div>
+
+      <!-- Ask AI Troubleshooter Panel (Multi-Provider) -->
+      <div class="bg-slate-900/90 border border-indigo-500/30 rounded-2xl p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center text-indigo-300">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-white">Ask AI (X32 &amp; Stage Box Troubleshooter)</h3>
+              <p class="text-xs text-slate-400">Use Gemini, OpenAI, Claude, Groq, OpenRouter, or a custom endpoint—automatically uses your loaded 32-ch X32 patch.</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="ai-provider-select" class="bg-slate-950 border border-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-indigo-400">
+              <option value="gemini">Google Gemini</option>
+              <option value="openai">OpenAI</option>
+              <option value="anthropic">Anthropic Claude</option>
+              <option value="custom">OpenAI-Compatible / Custom</option>
+            </select>
+            <input id="gemini-api-key" type="password" placeholder="Paste API Key..." class="bg-slate-950 border border-slate-700 text-slate-200 text-xs rounded-lg px-3 py-1.5 w-44 focus:outline-none focus:border-indigo-400" />
+            <button id="btn-save-gemini-key" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/40 text-indigo-200 text-xs font-semibold transition">Save Key</button>
+            <button id="btn-clear-gemini-key" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 text-xs font-semibold border border-slate-700 transition">Clear</button>
+          </div>
+        </div>
+
+        <!-- Model & Custom Endpoint Row -->
+        <div class="flex flex-wrap items-center gap-2.5 text-xs">
+          <div class="flex items-center gap-1.5">
+            <label for="ai-model-input" class="text-slate-400">Model:</label>
+            <input id="ai-model-input" type="text" value="gemini-2.5-flash" class="bg-slate-950 border border-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-1 w-48 focus:outline-none focus:border-indigo-400" />
+          </div>
+          <div id="ai-endpoint-wrap" class="hidden flex-1 min-w-[220px] flex items-center gap-1.5">
+            <label for="ai-endpoint-input" class="text-slate-400 whitespace-nowrap">Endpoint URL:</label>
+            <input id="ai-endpoint-input" type="text" placeholder="https://api.groq.com/openai/v1/chat/completions" class="flex-1 bg-slate-950 border border-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-1 focus:outline-none focus:border-indigo-400" />
+          </div>
+        </div>
+
+        <!-- Quick Question Chips -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-[11px] text-slate-400 font-medium">Quick ask:</span>
+          <button type="button" data-q="Channel 4 (Pastor) has no signal on the X32—what should I check on the Stage Box and Routing?" class="gemini-chip px-2.5 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs text-slate-300 transition">Pastor mic dead</button>
+          <button type="button" data-q="Main LR works in the room, but our Video Streaming PC (OBS/vMix) has no audio from the Mac Mini DAW over Dante. What should I check?" class="gemini-chip px-2.5 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs text-slate-300 transition">Livestream silent</button>
+          <button type="button" data-q="When I move faders on the X32 nothing changes in the sanctuary—could Sends on Fader or DCA be stuck?" class="gemini-chip px-2.5 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs text-slate-300 transition">Faders not responding</button>
+          <button type="button" data-q="Our Stage Box AES50 light is red/blinking on the X32. How do we restore sync?" class="gemini-chip px-2.5 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs text-slate-300 transition">AES50 red light</button>
+        </div>
+
+        <!-- Prompt Input -->
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input id="gemini-prompt-input" type="text" placeholder="e.g., Acoustic on Ch 11 has no signal or Guitar 1 on Ch 09 has LR off..." class="flex-1 bg-slate-950 border border-slate-700 text-slate-100 text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-indigo-400" />
+          <button id="btn-ask-gemini" type="button" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-bold text-sm shadow-lg shadow-indigo-500/20 transition whitespace-nowrap">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span>Ask AI</span>
+          </button>
+        </div>
+
+        <!-- Response Area -->
+        <div id="gemini-response-box" class="hidden bg-slate-950 border border-slate-800 rounded-xl p-4 text-sm text-slate-200 leading-relaxed whitespace-pre-wrap"></div>
+      </div>
+
+      <!-- X32 Quick Gotchas -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+          <div class="text-xs font-bold text-rose-400 uppercase tracking-wider mb-1">1. Sends on Fader</div>
+          <p class="text-xs text-slate-300 leading-relaxed">If moving a fader changes nothing in the room, check if the glowing <strong>SENDS ON FADER</strong> button is lit—press it to turn it OFF.</p>
+        </div>
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+          <div class="text-xs font-bold text-amber-400 uppercase tracking-wider mb-1">2. Main LR Assign</div>
+          <p class="text-xs text-slate-300 leading-relaxed">Select the channel and look at the <strong>Main Bus</strong> section: make sure <strong>LR (Main Stereo)</strong> is lit ON, or it won’t go to FOH.</p>
+        </div>
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+          <div class="text-xs font-bold text-sky-400 uppercase tracking-wider mb-1">3. AES50 Stage Box Sync</div>
+          <p class="text-xs text-slate-300 leading-relaxed">On the X32 top screen, check the <strong>A / B</strong> indicator: <strong>Green</strong> = Stage Box connected. <strong>Red</strong> = check Cat5e/shielded EtherCON cable.</p>
+        </div>
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4">
+          <div class="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-1">4. Mute Groups &amp; DCAs</div>
+          <p class="text-xs text-slate-300 leading-relaxed">A channel can look unmuted on the strip while muted by a <strong>Mute Group</strong> (bottom-right buttons) or pulled down by a <strong>DCA fader</strong>.</p>
+        </div>
+      </div>
+
+      <!-- Your Church Rig & Routing Architecture Database -->
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-white">Church Rig &amp; Routing Database (X32 + S16 + X-Dante)</h3>
+            <p class="text-xs text-slate-400">Active routing preset determines where X32 Ch 1–32 and X-Dante Card Out 1–32 pull their audio.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="x32-preset-select" class="text-xs font-medium text-slate-400">Active Preset:</label>
+            <select id="x32-preset-select" class="bg-slate-950 border border-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-sky-500">
+              <option value="uin" selected>Active Scene: User In (UIN1–32 • S16 + Local)</option>
+              <option value="aes50a">Preset 2: AES50-A (S16 Stagebox)</option>
+              <option value="local">Preset 1: Local IO (XLRs 1–32)</option>
+              <option value="aes50b">Preset 3: AES50-B (Stagebox B)</option>
+              <option value="card">Preset 4: Card Playback (Mac Mini DAW)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="x32-preset-summary" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs"></div>
+      </div>
+
+      <!-- X32 Scene (.scn) Loader & Stage Box Patch List -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 class="text-base font-bold text-white">X32 + Stage Box Input Patch</h3>
+            <p id="x32-scene-status" class="text-xs text-slate-400">Loaded from <code>trial scene.scn</code> (32 channels • User In UIN1–32 &amp; Card Out UIN1–32). Upload a new <code>.scn</code> anytime to update.</p>
+          </div>
+          <label class="self-start sm:self-auto inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold cursor-pointer transition">
+            <i data-lucide="upload" class="w-4 h-4"></i>
+            <span>Load X32 Scene (.scn)</span>
+            <input id="x32-scn-input" type="file" accept=".scn,.txt" class="hidden" />
+          </label>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400 uppercase tracking-wider">
+                <th class="py-2.5 px-3">X32 Ch</th>
+                <th class="py-2.5 px-3">Channel Name</th>
+                <th class="py-2.5 px-3">Stage Box Source</th>
+                <th class="py-2.5 px-3">48V</th>
+                <th class="py-2.5 px-3">HPF</th>
+                <th class="py-2.5 px-3">Main LR</th>
+                <th class="py-2.5 px-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="x32-patch-tbody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: RTA & EQ ADVISOR ==================== -->
+    <section id="tab-rta" class="tab-panel hidden space-y-6">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-6 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-bold text-white">31-Band RTA &amp; Automated EQ Advisor</h2>
+            <p class="text-sm text-slate-400">Analyze live audio from your mic/interface, or import a .csv/.txt export from REW or Smaart to get exact EQ cut suggestions.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button id="btn-rta-mic" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm transition">
+              <i data-lucide="mic" class="w-4 h-4"></i>
+              <span>Start Live Mic / Line RTA</span>
+            </button>
+            <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold border border-slate-700 cursor-pointer transition">
+              <i data-lucide="upload" class="w-4 h-4 text-emerald-400"></i>
+              <span>Import CSV / TXT</span>
+              <input id="rta-file-input" type="file" accept=".csv,.txt" class="hidden" />
+            </label>
+            <button id="btn-rta-hold" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700 transition">
+              <i data-lucide="pause" class="w-3.5 h-3.5"></i>
+              <span>Peak Hold: OFF</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Preset & Target Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800/80">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold text-slate-400">Test / Sample Curves:</span>
+            <button type="button" data-rta-preset="muddy" class="rta-preset-btn px-2.5 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs text-slate-300 transition">Muddy Room</button>
+            <button type="button" data-rta-preset="feedback" class="rta-preset-btn px-2.5 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs text-slate-300 transition">Feedback @ 2.5 kHz</button>
+            <button type="button" data-rta-preset="harsh" class="rta-preset-btn px-2.5 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs text-slate-300 transition">Harsh / Thin</button>
+            <button type="button" data-rta-preset="balanced" class="rta-preset-btn px-2.5 py-1 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs text-slate-300 transition">Balanced Worship</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="rta-target-select" class="text-xs font-medium text-slate-400">Target Curve:</label>
+            <select id="rta-target-select" class="bg-slate-950 border border-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-sky-500">
+              <option value="worship">Worship Band (Warm &amp; Clear)</option>
+              <option value="speech">Pastor / Spoken Word</option>
+              <option value="flat">Flat Reference</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Status / Info Banner -->
+        <div id="rta-status-banner" class="hidden rounded-xl px-4 py-2.5 text-xs border"></div>
+
+        <!-- 31-Band RTA Canvas -->
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 sm:p-4">
+          <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+            <span id="rta-source-label" class="font-semibold text-sky-400">Sample: Muddy Room (Click any bar to inspect)</span>
+            <span id="rta-hover-readout" class="font-mono text-slate-300">20 Hz – 20 kHz (1/3 Octave)</span>
+          </div>
+          <div class="relative w-full h-64">
+            <canvas id="rta-canvas" class="w-full h-full cursor-crosshair block"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Automated EQ Suggestions -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-8 bg-slate-900 border border-slate-800 rounded-2xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-base font-bold text-white">Suggested EQ Changes</h3>
+              <p class="text-xs text-slate-400">Suggestions hold for 6 seconds after a peak so you can read the exact X32 EQ band &amp; frequency.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btn-rta-clear-held" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700 transition">Clear Held</button>
+              <span id="rta-health-badge" class="px-3 py-1 rounded-full text-xs font-bold border bg-amber-500/15 text-amber-300 border-amber-500/30">Needs Cleanup</span>
+            </div>
+          </div>
+          <div id="rta-suggestions-list" class="space-y-2.5"></div>
+        </div>
+
+        <div class="lg:col-span-4 bg-slate-900/70 border border-slate-800 rounded-2xl p-5 space-y-3">
+          <h3 class="text-sm font-bold text-white uppercase tracking-wider">Connecting Your Computer RTA</h3>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Browsers cannot directly read inside another desktop app’s window, so you have two easy ways to use your RTA here:
+          </p>
+          <ul class="space-y-2 text-xs text-slate-400">
+            <li class="flex items-start gap-2">
+              <span class="text-sky-400 font-bold">1.</span>
+              <span><strong class="text-slate-200">Live Line-In / Mic:</strong> Click <em>Start Live Mic / Line RTA</em> and select your USB audio interface or virtual loopback device.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-emerald-400 font-bold">2.</span>
+              <span><strong class="text-slate-200">Export &amp; Import:</strong> In REW or Smaart, export your measurement as <code>.txt</code> or <code>.csv</code> (Frequency, dB) and click <em>Import CSV / TXT</em>.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  </div>
+
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white shadow-2xl">
+    <i data-lucide="info" class="w-4 h-4 text-sky-400 shrink-0"></i>
+    <span id="toast-msg"></span>
+  </div>
+
+  <!-- Headphone Safety Confirmation Modal -->
+  <div id="headphone-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+          <i data-lucide="headphones" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-white">Headphones Check Before Playing Tone</h3>
+          <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+            You’re about to play a <strong id="modal-tone-hz" class="text-amber-300">1000 Hz</strong> reference tone. If this computer is connected to the X32/PA, the whole sanctuary will hear it.
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button id="btn-hp-cancel" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 border border-slate-700 transition">
+          Cancel (Keep Locked)
+        </button>
+        <button id="btn-hp-confirm" type="button" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition">
+          Headphones On — Play Tone
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SYMPTOMS = [
+      {
+        id: 'feedback',
+        title: 'Feedback / Ringing / Squealing',
+        badge: 'Urgent',
+        badgeColor: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
+        icon: 'radio',
+        summary: 'A mic is picking up sound from the main speakers or floor wedges and looping it.',
+        steps: [
+          'Quickly pull down the suspect mic fader by 3–5 dB (usually Pastor lav/headset or open stage vocal mic).',
+          'Check if a speaker/singer walked in front of the main PA or pointed a handheld mic at a floor monitor.',
+          'Engage the High-Pass Filter (HPF) at 100–140 Hz for vocals or 140–160 Hz for pastor mics to stop low-end rumble.',
+          'Sweep a narrow EQ cut (-4 to -6 dB, Q = 4–6) in the ringing zone: low howl = 200–400 Hz, honk = 800 Hz–1.2 kHz, shrill squeal = 2.5–5 kHz.'
+        ],
+        eqMoves: [
+          { freq: 'HPF 120 Hz', action: 'On', note: 'Stops low feedback' },
+          { freq: '250–400 Hz', action: 'Cut -3 to -5 dB', note: 'If low howl/hum' },
+          { freq: '2.5–4 kHz', action: 'Narrow Cut -4 dB', note: 'If high squeal' }
+        ],
+        sources: ['all', 'vocals', 'pastor', 'acoustic']
+      },
+      {
+        id: 'muddy',
+        title: 'Muddy / Boomy / Boxy Mix',
+        badge: 'Common',
+        badgeColor: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+        icon: 'cloud-fog',
+        summary: 'Too many instruments are crowding the 150–450 Hz range, making words hard to understand.',
+        steps: [
+          'Turn ON the High-Pass Filter (HPF) on every channel except Kick and Bass Guitar (Vocals: 100–120 Hz, Guitars/Keys: 90–120 Hz).',
+          'Cut 250–350 Hz by 3–4 dB on Acoustic Guitar, Keys, and Electric Guitar—this is the #1 mud zone in church rooms.',
+          'If vocals still sound like they are "inside a cardboard box," cut 400–500 Hz by 2–3 dB on the vocal channel.',
+          'Check if Bass Guitar and Kick Drum are fighting: slightly cut 120 Hz on Bass or 60 Hz on Kick so each has its own pocket.'
+        ],
+        eqMoves: [
+          { freq: 'HPF 100+ Hz', action: 'Enable on non-bass', note: 'Clears sub rumble' },
+          { freq: '250–350 Hz', action: 'Cut -3 to -4 dB', note: 'Removes mud' },
+          { freq: '450 Hz', action: 'Cut -2 dB', note: 'Removes boxiness' }
+        ],
+        sources: ['all', 'vocals', 'pastor', 'acoustic', 'electric', 'bass', 'keys']
+      },
+      {
+        id: 'buried',
+        title: 'Vocals Buried Behind Band',
+        badge: 'Common',
+        badgeColor: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
+        icon: 'mic-off',
+        summary: 'Congregation can hear the band clearly, but cannot hear the worship leader or lyrics.',
+        steps: [
+          'Do NOT just push the vocal fader into feedback—instead, pull Guitars and Keys faders down by 2–3 dB.',
+          'Carve a "vocal pocket" on Electric Guitar and Keys: cut 2–3 dB around 2 kHz–3 kHz on those instruments.',
+          'Check vocal compression: if Ratio is above 4:1 or Threshold is too low, the compressor may be squashing the singer. Set ~3:1 with 3–5 dB gain reduction.',
+          'Give the Lead Vocal a gentle +2 dB boost at 3–4 kHz for presence and check that the singer is within 1–2 inches of the mic.'
+        ],
+        eqMoves: [
+          { freq: '2–3 kHz (Band)', action: 'Cut -2 to -3 dB', note: 'Makes space for vocals' },
+          { freq: '3–4 kHz (Vocal)', action: 'Boost +2 dB', note: 'Adds clarity & cut' },
+          { freq: 'Guitars/Keys Fader', action: 'Pull down -2 dB', note: 'Instant vocal lift' }
+        ],
+        sources: ['all', 'vocals', 'electric', 'keys', 'acoustic']
+      },
+      {
+        id: 'harsh',
+        title: 'Harsh / Piercing / Sibilant',
+        badge: 'Ear Fatigue',
+        badgeColor: 'bg-purple-500/20 text-purple-300 border-purple-500/40',
+        icon: 'zap',
+        summary: 'Mix hurts people’s ears at louder volumes, or "S" and "T" sounds on mics are sharp.',
+        steps: [
+          'If it hurts your ears (like a megaphone or biting guitar), cut 2.5–4 kHz by 2–4 dB on the harsh channel or Main LR.',
+          'If "S" and "SH" sounds are spitting on vocals or pastor mic, cut 6–8 kHz by 3 dB (or enable a De-Esser if your console has one).',
+          'Check Drum Overheads / Cymbals: pull down overheads or high-shelf cut above 8 kHz if cymbals sound splashy.',
+          'Listen for electric guitar fizz above 6 kHz—use a Low-Pass Filter (LPF) around 7–8 kHz on electric guitar.'
+        ],
+        eqMoves: [
+          { freq: '2.5–3.5 kHz', action: 'Cut -3 dB', note: 'Tames ear bite' },
+          { freq: '6–8 kHz', action: 'Cut -3 dB / De-ess', note: 'Softens sharp S sounds' },
+          { freq: 'LPF 7–8 kHz', action: 'On Elec Guitar', note: 'Removes amp fizz' }
+        ],
+        sources: ['all', 'vocals', 'pastor', 'electric', 'acoustic']
+      },
+      {
+        id: 'thin',
+        title: 'Thin / Weak / No Warmth',
+        badge: 'Tone',
+        badgeColor: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
+        icon: 'trending-down',
+        summary: 'Voices or instruments sound like a small radio with no body or fullness.',
+        steps: [
+          'Check the High-Pass Filter (HPF) first—if it is set too high (e.g., 200+ Hz on a male vocal or acoustic), lower it to 90–110 Hz.',
+          'Add warmth by gently boosting 150–220 Hz by +2 dB on vocals or acoustic guitar (wide Q).',
+          'Check if the Polarity / Phase invert button (Ø) was accidentally pressed on one side of a stereo pair (Keys or Tracks)—flipping one side cancels out all the bass!',
+          'Verify the Subwoofers are turned on and fed properly if Kick and Bass feel completely missing.'
+        ],
+        eqMoves: [
+          { freq: 'HPF', action: 'Lower to 90–110 Hz', note: 'Restores natural body' },
+          { freq: '160–220 Hz', action: 'Boost +2 dB', note: 'Adds warmth' },
+          { freq: 'Polarity (Ø)', action: 'Check stereo pairs', note: 'Fixes hollow phase loss' }
+        ],
+        sources: ['all', 'vocals', 'pastor', 'acoustic', 'bass', 'keys']
+      },
+      {
+        id: 'clipping',
+        title: 'Distorted / Clipping / Cutting Out',
+        badge: 'Hardware',
+        badgeColor: 'bg-orange-500/20 text-orange-300 border-orange-500/40',
+        icon: 'activity',
+        summary: 'Audio sounds fuzzy, crackly, or drops out intermittently.',
+        steps: [
+          'Look at the channel input meter: if the red CLIP light flashes, turn the Gain/Trim knob DOWN until peaks stay in green/yellow (-12 dBFS).',
+          'Check wireless mic battery and transmitter gain—sometimes the wireless pack itself is clipping before it even reaches the board.',
+          'If a Gate is cutting off the first word when someone speaks softly, lower the Gate Threshold or turn the Gate OFF on speaking mics.',
+          'Check DI box pads (-15 dB or -20 dB) on active Basses, Acoustic preamps, or Keys if the input is overloading.'
+        ],
+        eqMoves: [
+          { freq: 'Preamp Gain', action: 'Turn Down', note: 'Target -18 to -12 dBFS' },
+          { freq: 'DI Pad (-20 dB)', action: 'Engage if hot', note: 'For active instruments' },
+          { freq: 'Noise Gate', action: 'Bypass on Pastor', note: 'Stops clipped first words' }
+        ],
+        sources: ['all', 'pastor', 'vocals', 'bass', 'acoustic', 'keys']
+      }
+    ];
+
+    const FREQ_MAP = [
+      { hz: '60 Hz', toneHz: 65, label: 'Sub / Kick', desc: 'Chest thump & rumble', color: 'border-indigo-500/40 text-indigo-300' },
+      { hz: '125 Hz', toneHz: 125, label: 'Warmth / Boom', desc: 'Fullness or bass boom', color: 'border-sky-500/40 text-sky-300' },
+      { hz: '250 Hz', toneHz: 250, label: 'Mud Zone', desc: 'Cloudy / thick buildup', color: 'border-amber-500/40 text-amber-300' },
+      { hz: '500 Hz', toneHz: 500, label: 'Boxy', desc: 'Cardboard / hollow tone', color: 'border-orange-500/40 text-orange-300' },
+      { hz: '1 kHz', toneHz: 1000, label: 'Honky / Nasal', desc: 'Megaphone / horn-like', color: 'border-yellow-500/40 text-yellow-300' },
+      { hz: '3 kHz', toneHz: 3000, label: 'Presence / Bite', desc: 'Vocal clarity or harshness', color: 'border-rose-500/40 text-rose-300' },
+      { hz: '7 kHz', toneHz: 7000, label: 'Sibilance / Air', desc: 'Sharp S sounds & sparkle', color: 'border-purple-500/40 text-purple-300' }
+    ];
+
+    const CHANNELS = [
+      {
+        id: 'lead-vocal',
+        name: 'Lead Vocal',
+        role: 'Anchor / Top of Mix',
+        hpf: '100–120 Hz',
+        pan: 'Center',
+        comp: 'Ratio 3:1 • Attack 10ms • Release 80ms • Target 3–5 dB GR',
+        cuts: [
+          { freq: '250–350 Hz', amount: '-2 to -4 dB', why: 'Removes room mud' },
+          { freq: '6–7 kHz', amount: '-2 dB (or De-Ess)', why: 'Tames sharp S sounds' }
+        ],
+        boosts: [
+          { freq: '3–4 kHz', amount: '+2 dB', why: 'Helps lyrics cut through band' },
+          { freq: '10+ kHz', amount: '+1.5 dB shelf', why: 'Adds gentle air/sheen' }
+        ],
+        tip: 'Keep Gate off or very gentle. Send a touch of Hall/Plate Reverb (around -18 dB) for blend, not wash.',
+        curve: [
+          { f: 60, db: -12 }, { f: 110, db: -3 }, { f: 280, db: -3.5 }, { f: 800, db: 0 }, { f: 3500, db: 2.5 }, { f: 6800, db: -2 }, { f: 12000, db: 1.5 }
+        ]
+      },
+      {
+        id: 'pastor-lav',
+        name: 'Pastor (Lav / Headset)',
+        role: 'Maximum Intelligibility',
+        hpf: '130–160 Hz',
+        pan: 'Center',
+        comp: 'Ratio 3:1 • Attack 5ms • Release 100ms • Target 2–4 dB GR',
+        cuts: [
+          { freq: '200–300 Hz', amount: '-3 to -5 dB', why: 'Chest resonance on lapel mics' },
+          { freq: '800 Hz–1 kHz', amount: '-2 dB', why: 'Reduces nasal/honky tone' },
+          { freq: '2.5–3.5 kHz', amount: '-2 to -3 dB (if ringing)', why: 'Main feedback zone' }
+        ],
+        boosts: [
+          { freq: '4–5 kHz', amount: '+1.5 dB', why: 'Consonant clarity for older ears' }
+        ],
+        tip: 'Always MUTE all worship vocal mics during the sermon! Keep Gate OFF so quiet openings aren’t chopped.',
+        curve: [
+          { f: 60, db: -16 }, { f: 140, db: -4 }, { f: 250, db: -4 }, { f: 900, db: -2 }, { f: 2800, db: -2 }, { f: 4800, db: 2 }, { f: 12000, db: 0 }
+        ]
+      },
+      {
+        id: 'bgv',
+        name: 'Backing Vocals (BGV)',
+        role: 'Harmony Support',
+        hpf: '130–150 Hz',
+        pan: 'Slightly L/R (10–20%)',
+        comp: 'Ratio 4:1 • Attack 8ms • Release 80ms • Target 4–6 dB GR',
+        cuts: [
+          { freq: '250–400 Hz', amount: '-4 dB', why: 'Keeps them lighter than Lead Vocal' },
+          { freq: '2.5–3.5 kHz', amount: '-2 dB', why: 'Leaves space for Lead Vocal' }
+        ],
+        boosts: [
+          { freq: '8–10 kHz', amount: '+1.5 dB', why: 'Soft blend without stealing focus' }
+        ],
+        tip: 'BGVs should sit 3–4 dB below the Lead Vocal. Higher HPF keeps harmonies from muddying the mix.',
+        curve: [
+          { f: 60, db: -16 }, { f: 145, db: -3 }, { f: 320, db: -4 }, { f: 1000, db: 0 }, { f: 3000, db: -2 }, { f: 9000, db: 1.5 }, { f: 14000, db: 1 }
+        ]
+      },
+      {
+        id: 'acoustic',
+        name: 'Acoustic Guitar',
+        role: 'Rhythm & Texture',
+        hpf: '90–110 Hz',
+        pan: 'Center or 15% Left',
+        comp: 'Ratio 3:1 • Attack 15ms • Release 70ms • Target 2–4 dB GR',
+        cuts: [
+          { freq: '200–300 Hz', amount: '-3 to -5 dB', why: 'Removes body boom from pickup' },
+          { freq: '1.2–1.8 kHz', amount: '-2 dB', why: 'Tames plastic piezo quack' }
+        ],
+        boosts: [
+          { freq: '5–8 kHz', amount: '+2 dB', why: 'Pick attack & string sparkle' }
+        ],
+        tip: 'If the acoustic is just strumming behind a full band, high-pass up to 120 Hz so it doesn’t fight the bass.',
+        curve: [
+          { f: 60, db: -14 }, { f: 100, db: -3 }, { f: 240, db: -4 }, { f: 1500, db: -2 }, { f: 6500, db: 2.5 }, { f: 12000, db: 1 }
+        ]
+      },
+      {
+        id: 'electric',
+        name: 'Electric Guitar',
+        role: 'Lead Riffs & Drive',
+        hpf: '100–120 Hz',
+        pan: '15–30% L/R',
+        comp: 'Light or Off (amps already compress)',
+        cuts: [
+          { freq: '250–350 Hz', amount: '-3 dB', why: 'Clears low-mid congestion' },
+          { freq: '2.5–3 kHz', amount: '-2 dB', why: 'Stops fighting vocals' },
+          { freq: 'LPF 7–8 kHz', amount: 'Low-pass', why: 'Removes harsh amp fizz' }
+        ],
+        boosts: [
+          { freq: '1.2–1.8 kHz', amount: '+1.5 dB (optional)', why: 'Helps lead lines sing' }
+        ],
+        tip: 'Watch stage amp volume! Ask the guitarist to angle the amp toward their ears, not straight into the front row.',
+        curve: [
+          { f: 60, db: -14 }, { f: 110, db: -3 }, { f: 300, db: -3 }, { f: 1500, db: 1.5 }, { f: 2800, db: -2 }, { f: 8000, db: -6 }, { f: 14000, db: -12 }
+        ]
+      },
+      {
+        id: 'bass',
+        name: 'Bass Guitar',
+        role: 'Low-End Foundation',
+        hpf: '35–45 Hz',
+        pan: 'Center',
+        comp: 'Ratio 4:1 • Attack 15ms • Release 80ms • Target 4–6 dB GR',
+        cuts: [
+          { freq: '250–350 Hz', amount: '-3 dB', why: 'Clears boxy wooliness' }
+        ],
+        boosts: [
+          { freq: '80–100 Hz', amount: '+2 dB', why: 'Warmth & weight' },
+          { freq: '800 Hz–1.2 kHz', amount: '+2 dB', why: 'Finger definition so small speakers hear it' }
+        ],
+        tip: 'Leave HPF low (35–45 Hz) so you don’t kill the fundamental notes, but roll off sub-35 Hz rumble.',
+        curve: [
+          { f: 35, db: -6 }, { f: 90, db: 2 }, { f: 300, db: -3 }, { f: 1000, db: 2 }, { f: 4000, db: -2 }, { f: 10000, db: -6 }
+        ]
+      },
+      {
+        id: 'keys',
+        name: 'Keys / Piano / Pads',
+        role: 'Harmonic Glue',
+        hpf: '90–120 Hz',
+        pan: 'Stereo L/R (or 25% L/R)',
+        comp: 'Ratio 2.5:1 • Attack 20ms • Release 120ms • Target 2 dB GR',
+        cuts: [
+          { freq: '250–350 Hz', amount: '-3 to -4 dB', why: 'Prevents warm pads from muddying the room' },
+          { freq: '2–3 kHz', amount: '-2 dB', why: 'Makes room for vocals' }
+        ],
+        boosts: [
+          { freq: '8–10 kHz', amount: '+1.5 dB', why: 'Gentle shimmer on piano/synth' }
+        ],
+        tip: 'In a full band, keys don’t need heavy bass—HPF at 100 Hz lets Bass Guitar and Kick breathe.',
+        curve: [
+          { f: 60, db: -14 }, { f: 110, db: -3 }, { f: 300, db: -3.5 }, { f: 2400, db: -2 }, { f: 9000, db: 1.5 }
+        ]
+      },
+      {
+        id: 'kick',
+        name: 'Kick Drum',
+        role: 'Rhythmic Punch',
+        hpf: '30–40 Hz',
+        pan: 'Center',
+        comp: 'Ratio 4:1 • Attack 20ms (let click through) • Release 60ms',
+        cuts: [
+          { freq: '250–400 Hz', amount: '-4 to -6 dB', why: 'Removes "basketball" hollow sound' }
+        ],
+        boosts: [
+          { freq: '55–65 Hz', amount: '+2 to +3 dB', why: 'Deep sub punch' },
+          { freq: '3–4.5 kHz', amount: '+2 to +3 dB', why: 'Beater click for definition' }
+        ],
+        tip: 'Cutting 300 Hz is the secret to a pro kick sound. Use a fast Gate to keep cymbal bleed out of the kick mic.',
+        curve: [
+          { f: 35, db: -4 }, { f: 60, db: 3 }, { f: 320, db: -5 }, { f: 1200, db: -1 }, { f: 3800, db: 3 }, { f: 10000, db: -4 }
+        ]
+      }
+    ];
+
+    const CHECKLIST_GROUPS = [
+      {
+        title: '1. Power, Stage & Line Check (T-60 mins)',
+        items: [
+          { id: 'c1', text: 'Power on mixer first, amplifiers / powered speakers LAST (reverse when shutting down).' },
+          { id: 'c2', text: 'Check fresh batteries in all wireless handheld, lapel, and headset mics.' },
+          { id: 'c3', text: 'Verify 48V Phantom Power is ON for condenser mics & active DIs (and OFF for dynamic mics/laptops).' }
+        ]
+      },
+      {
+        title: '2. Gain Staging & Cleanup (T-45 mins)',
+        items: [
+          { id: 'c4', text: 'Set input Gain on every active channel so peaks hit -18 to -12 dBFS (green/yellow, never red).' },
+          { id: 'c5', text: 'Turn ON High-Pass Filter (HPF) on all vocals, guitars, and keys (leave OFF on Kick & Bass).' },
+          { id: 'c6', text: 'Confirm Pastor mic has Gate OFF and clear 250 Hz cut for speaking clarity.' }
+        ]
+      },
+      {
+        title: '3. Soundcheck & Room Walk (T-30 mins)',
+        items: [
+          { id: 'c7', text: 'Balance band with vocals ON TOP—pull instruments down rather than pushing vocals into feedback.' },
+          { id: 'c8', text: 'Walk the sanctuary (front, middle, balcony/back) to check coverage and SPL (target 85–90 dBA).' },
+          { id: 'c9', text: 'Check livestream / recording bus separately on headphones so vocals and sermon aren’t buried online.' }
+        ]
+      },
+      {
+        title: '4. Service Transitions (Live)',
+        items: [
+          { id: 'c10', text: 'Unmute announcement/pastor mic 2 seconds before they reach the podium; mute right after.' },
+          { id: 'c11', text: 'During sermon, MUTE all worship band & vocal channels to eliminate stage hum and feedback risk.' },
+          { id: 'c12', text: 'Save your console scene after a great Sunday mix so next week’s volunteer starts ahead!' }
+        ]
+      }
+    ];
+
+    const SIM_CHALLENGES = {
+      free: {
+        desc: 'Free Practice Mode: Adjust faders, HPF, and 3-band EQ on each bus and hear the difference in real time.',
+        hint: 'Try turning HPF ON for Vocals, Keys, and Acoustic, then cutting a little Low/Mid on Keys & Acoustic.',
+        init: {
+          kickBass: { fader: 75, hpf: false, low: 0, mid: 0, high: 0, mute: false, solo: false },
+          keys:     { fader: 70, hpf: false, low: 0, mid: 0, high: 0, mute: false, solo: false },
+          acoustic: { fader: 68, hpf: false, low: 0, mid: 0, high: 0, mute: false, solo: false },
+          vocal:    { fader: 76, hpf: false, low: 0, mid: 0, high: 0, mute: false, solo: false }
+        },
+        target: null
+      },
+      muddy: {
+        desc: 'Challenge 1: The sanctuary sounds muddy and boomy! Clear up the low-mid buildup without losing warmth.',
+        hint: 'Enable HPF on Keys, Acoustic, and Vocal. Cut Low (-4 to -6 dB) on Keys and Acoustic, and trim Kick/Bass slightly if needed.',
+        init: {
+          kickBass: { fader: 82, hpf: false, low: 5, mid: 2, high: -2, mute: false, solo: false },
+          keys:     { fader: 78, hpf: false, low: 6, mid: 3, high: -1, mute: false, solo: false },
+          acoustic: { fader: 76, hpf: false, low: 5, mid: 2, high: 0, mute: false, solo: false },
+          vocal:    { fader: 72, hpf: false, low: 4, mid: 0, high: 0, mute: false, solo: false }
+        },
+        target: {
+          kickBass: { fader: [68, 80], hpf: false, low: [-2, 3], mid: [-4, 1], high: [-2, 3] },
+          keys:     { fader: [55, 72], hpf: true,  low: [-8, -1], mid: [-5, 1], high: [-2, 3] },
+          acoustic: { fader: [55, 72], hpf: true,  low: [-8, -1], mid: [-5, 1], high: [0, 5] },
+          vocal:    { fader: [72, 86], hpf: true,  low: [-6, 0], mid: [-2, 3], high: [0, 5] }
+        }
+      },
+      buried: {
+        desc: 'Challenge 2: The worship leader is completely buried behind the band! Bring the vocal forward cleanly.',
+        hint: 'Instead of maxing the vocal fader, pull Keys & Acoustic faders down to ~60-68, cut Mid on Keys (-3 dB), and boost High (+2 dB) on Vocal.',
+        init: {
+          kickBass: { fader: 84, hpf: false, low: 2, mid: 2, high: 0, mute: false, solo: false },
+          keys:     { fader: 86, hpf: false, low: 2, mid: 4, high: 1, mute: false, solo: false },
+          acoustic: { fader: 85, hpf: false, low: 1, mid: 4, high: 2, mute: false, solo: false },
+          vocal:    { fader: 60, hpf: false, low: 0, mid: -3, high: -3, mute: false, solo: false }
+        },
+        target: {
+          kickBass: { fader: [68, 80], hpf: false, low: [-2, 3], mid: [-4, 1], high: [-2, 3] },
+          keys:     { fader: [54, 70], hpf: true,  low: [-6, 0], mid: [-6, -1], high: [-3, 2] },
+          acoustic: { fader: [54, 70], hpf: true,  low: [-6, 0], mid: [-6, -1], high: [-2, 3] },
+          vocal:    { fader: [75, 90], hpf: true,  low: [-4, 1], mid: [0, 4], high: [1, 6] }
+        }
+      },
+      harsh: {
+        desc: 'Challenge 3: The mix sounds thin, piercing, and harsh on the ears! Warm it up and tame the upper mids.',
+        hint: 'Cut High (-3 to -5 dB) and Mid (-2 dB) on Acoustic and Vocal, bring Kick/Bass up for foundation, and keep HPF on non-bass channels.',
+        init: {
+          kickBass: { fader: 56, hpf: true,  low: -5, mid: 3, high: 5, mute: false, solo: false },
+          keys:     { fader: 76, hpf: true,  low: -4, mid: 5, high: 6, mute: false, solo: false },
+          acoustic: { fader: 80, hpf: true,  low: -5, mid: 5, high: 7, mute: false, solo: false },
+          vocal:    { fader: 78, hpf: true,  low: -4, mid: 4, high: 6, mute: false, solo: false }
+        },
+        target: {
+          kickBass: { fader: [70, 84], hpf: false, low: [0, 4], mid: [-4, 1], high: [-4, 1] },
+          keys:     { fader: [60, 74], hpf: true,  low: [-3, 2], mid: [-4, 1], high: [-4, 1] },
+          acoustic: { fader: [58, 72], hpf: true,  low: [-3, 2], mid: [-4, 1], high: [-4, 2] },
+          vocal:    { fader: [72, 85], hpf: true,  low: [-2, 2], mid: [-3, 2], high: [-3, 2] }
+        }
+      }
+    };
+
+    let activeTab = 'fixer';
+    let selectedSymptomId = 'feedback';
+    let selectedSourceFilter = 'all';
+    let selectedChannelId = 'lead-vocal';
+    let checklistState = {};
+    try {
+      const saved = localStorage.getItem('sanctuarymix_checklist_v1');
+      if (saved) checklistState = JSON.parse(saved);
+    } catch (e) {}
+
+    let currentChallenge = 'free';
+    let simState = JSON.parse(JSON.stringify(SIM_CHALLENGES.free.init));
+
+    let audioCtx = null;
+    let toneOsc = null;
+    let toneGain = null;
+    let activeToneHz = null;
+    let tonesUnlocked = false;
+    let pendingToneHz = null;
+
+    function updateToneLockUI() {
+      const btn = document.getElementById('btn-toggle-tone-lock');
+      const lbl = document.getElementById('tone-lock-label');
+      if (!btn || !lbl) return;
+      if (tonesUnlocked) {
+        lbl.textContent = 'Headphones Confirmed (Unlocked)';
+        btn.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-xs text-emerald-300 font-semibold transition';
+      } else {
+        lbl.textContent = 'Safe-Locked (No Headphones)';
+        btn.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-xs text-amber-300 font-semibold transition';
+      }
+    }
+
+    let simPlaying = false;
+    let simLoopTimer = null;
+    let simNodes = null;
+    let masterAnalyser = null;
+    let meterAnimId = null;
+
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 3200);
+    }
+
+    function playRefTone(hz) {
+      if (activeToneHz === hz && toneOsc) {
+        stopRefTone();
+        return;
+      }
+      if (!tonesUnlocked) {
+        pendingToneHz = hz;
+        document.getElementById('modal-tone-hz').textContent = `${hz} Hz`;
+        const modal = document.getElementById('headphone-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        return;
+      }
+      ensureAudioCtx();
+      stopRefTone();
+      toneOsc = audioCtx.createOscillator();
+      toneGain = audioCtx.createGain();
+      toneOsc.type = 'sine';
+      toneOsc.frequency.setValueAtTime(hz, audioCtx.currentTime);
+      toneGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      toneGain.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + 0.08);
+      toneOsc.connect(toneGain);
+      toneGain.connect(audioCtx.destination);
+      toneOsc.start();
+      activeToneHz = hz;
+      renderFreqMap();
+    }
+
+    function stopRefTone() {
+      if (toneOsc) {
+        try {
+          toneGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.05);
+          toneOsc.stop(audioCtx.currentTime + 0.06);
+        } catch (e) {}
+        toneOsc = null;
+        toneGain = null;
+      }
+      activeToneHz = null;
+      renderFreqMap();
+    }
+
+    function setupSimAudio() {
+      ensureAudioCtx();
+      if (simNodes) return;
+
+      const masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.7;
+      masterAnalyser = audioCtx.createAnalyser();
+      masterAnalyser.fftSize = 256;
+      masterGain.connect(masterAnalyser);
+      masterAnalyser.connect(audioCtx.destination);
+
+      const channelKeys = ['kickBass', 'keys', 'acoustic', 'vocal'];
+      simNodes = { masterGain, channels: {} };
+
+      channelKeys.forEach((key) => {
+        const input = audioCtx.createGain();
+        const hpf = audioCtx.createBiquadFilter();
+        hpf.type = 'highpass';
+        hpf.frequency.value = 20;
+
+        const low = audioCtx.createBiquadFilter();
+        low.type = 'lowshelf';
+        low.frequency.value = 150;
+
+        const mid = audioCtx.createBiquadFilter();
+        mid.type = 'peaking';
+        mid.frequency.value = 1100;
+        mid.Q.value = 1.0;
+
+        const high = audioCtx.createBiquadFilter();
+        high.type = 'highshelf';
+        high.frequency.value = 5000;
+
+        const fader = audioCtx.createGain();
+
+        input.connect(hpf);
+        hpf.connect(low);
+        low.connect(mid);
+        mid.connect(high);
+        high.connect(fader);
+        fader.connect(masterGain);
+
+        simNodes.channels[key] = { input, hpf, low, mid, high, fader };
+      });
+      applySimAudioParams();
+    }
+
+    function applySimAudioParams() {
+      if (!simNodes || !audioCtx) return;
+      const anySolo = Object.values(simState).some((ch) => ch.solo);
+      const now = audioCtx.currentTime;
+
+      Object.keys(simState).forEach((key) => {
+        const st = simState[key];
+        const n = simNodes.channels[key];
+        if (!n) return;
+
+        const audible = !st.mute && (!anySolo || st.solo);
+        const gainVal = audible ? Math.pow(st.fader / 100, 1.6) * 0.9 : 0;
+
+        n.fader.gain.setTargetAtTime(gainVal, now, 0.03);
+        n.hpf.frequency.setTargetAtTime(st.hpf ? (key === 'kickBass' ? 50 : 120) : 20, now, 0.03);
+        n.low.gain.setTargetAtTime(st.low, now, 0.03);
+        n.mid.gain.setTargetAtTime(st.mid, now, 0.03);
+        n.high.gain.setTargetAtTime(st.high, now, 0.03);
+      });
+    }
+
+    function triggerBandStep(step) {
+      if (!simPlaying || !audioCtx || !simNodes) return;
+      const now = audioCtx.currentTime;
+
+      if (step % 2 === 0) {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(110, now);
+        osc.frequency.exponentialRampToValueAtTime(48, now + 0.14);
+        g.gain.setValueAtTime(0.55, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.connect(g);
+        g.connect(simNodes.channels.kickBass.input);
+        osc.start(now);
+        osc.stop(now + 0.26);
+      }
+      const bassNotes = [65.41, 65.41, 82.41, 82.41, 73.42, 73.42, 98.0, 98.0];
+      if (step % 2 === 0 || step === 3 || step === 7) {
+        const bOsc = audioCtx.createOscillator();
+        const bFilt = audioCtx.createBiquadFilter();
+        const bGain = audioCtx.createGain();
+        bOsc.type = 'sawtooth';
+        bOsc.frequency.setValueAtTime(bassNotes[step], now);
+        bFilt.type = 'lowpass';
+        bFilt.frequency.setValueAtTime(340, now);
+        bGain.gain.setValueAtTime(0.24, now);
+        bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+        bOsc.connect(bFilt);
+        bFilt.connect(bGain);
+        bGain.connect(simNodes.channels.kickBass.input);
+        bOsc.start(now);
+        bOsc.stop(now + 0.38);
+      }
+
+      if (step === 0 || step === 4) {
+        const chord = step === 0 ? [261.63, 329.63, 392.0] : [293.66, 349.23, 440.0];
+        chord.forEach((freq) => {
+          const pOsc = audioCtx.createOscillator();
+          const pGain = audioCtx.createGain();
+          pOsc.type = 'triangle';
+          pOsc.frequency.setValueAtTime(freq, now);
+          pGain.gain.setValueAtTime(0.001, now);
+          pGain.gain.linearRampToValueAtTime(0.11, now + 0.15);
+          pGain.gain.exponentialRampToValueAtTime(0.001, now + 1.45);
+          pOsc.connect(pGain);
+          pGain.connect(simNodes.channels.keys.input);
+          pOsc.start(now);
+          pOsc.stop(now + 1.5);
+        });
+      }
+
+      const strumNotes = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.0, 783.99];
+      const aOsc = audioCtx.createOscillator();
+      const aGain = audioCtx.createGain();
+      aOsc.type = 'sawtooth';
+      aOsc.frequency.setValueAtTime(strumNotes[step], now);
+      aGain.gain.setValueAtTime(0.09, now);
+      aGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      aOsc.connect(aGain);
+      aGain.connect(simNodes.channels.acoustic.input);
+      aOsc.start(now);
+      aOsc.stop(now + 0.18);
+
+      const vNotes = [523.25, 0, 587.33, 659.25, 523.25, 0, 440.0, 392.0];
+      if (vNotes[step] > 0) {
+        const vOsc = audioCtx.createOscillator();
+        const vFormant = audioCtx.createBiquadFilter();
+        const vGain = audioCtx.createGain();
+        vOsc.type = 'sawtooth';
+        vOsc.frequency.setValueAtTime(vNotes[step], now);
+        vFormant.type = 'bandpass';
+        vFormant.frequency.setValueAtTime(1400, now);
+        vFormant.Q.setValueAtTime(1.5, now);
+        vGain.gain.setValueAtTime(0.001, now);
+        vGain.gain.linearRampToValueAtTime(0.25, now + 0.05);
+        vGain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+        vOsc.connect(vFormant);
+        vFormant.connect(vGain);
+        vGain.connect(simNodes.channels.vocal.input);
+        vOsc.start(now);
+        vOsc.stop(now + 0.44);
+      }
+    }
+
+    function toggleSimPlay() {
+      const btn = document.getElementById('btn-sim-play');
+      if (simPlaying) {
+        simPlaying = false;
+        clearInterval(simLoopTimer);
+        cancelAnimationFrame(meterAnimId);
+        updateMasterMeter(0);
+        btn.innerHTML = '<i data-lucide="play" class="w-4 h-4"></i><span>Start Band Loop</span>';
+        btn.classList.remove('bg-rose-500', 'hover:bg-rose-400', 'text-white');
+        btn.classList.add('bg-emerald-500', 'hover:bg-emerald-400', 'text-slate-950');
+        lucide.createIcons();
+        return;
+      }
+
+      setupSimAudio();
+      simPlaying = true;
+      let step = 0;
+      triggerBandStep(0);
+      simLoopTimer = setInterval(() => {
+        step = (step + 1) % 8;
+        triggerBandStep(step);
+      }, 360);
+
+      btn.innerHTML = '<i data-lucide="square" class="w-4 h-4"></i><span>Stop Band Loop</span>';
+      btn.classList.remove('bg-emerald-500', 'hover:bg-emerald-400', 'text-slate-950');
+      btn.classList.add('bg-rose-500', 'hover:bg-rose-400', 'text-white');
+      lucide.createIcons();
+      animateMeter();
+    }
+
+    function animateMeter() {
+      if (!simPlaying || !masterAnalyser) return;
+      const data = new Uint8Array(masterAnalyser.frequencyBinCount);
+      masterAnalyser.getByteTimeDomainData(data);
+      let sum = 0;
+      for (let i = 0; i < data.length; i++) {
+        const v = (data[i] - 128) / 128;
+        sum += v * v;
+      }
+      const rms = Math.sqrt(sum / data.length);
+      const level = Math.min(1, rms * 3.8);
+      updateMasterMeter(level);
+      meterAnimId = requestAnimationFrame(animateMeter);
+    }
+
+    function updateMasterMeter(level) {
+      const segs = document.querySelectorAll('#master-meter .led-segment');
+      const activeCount = Math.round(level * segs.length);
+      segs.forEach((seg, idx) => {
+        seg.style.opacity = idx < activeCount ? '1' : '0.2';
+      });
+    }
+
+    function switchTab(tabName) {
+      activeTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.classList.toggle('border-sky-400', isActive);
+        btn.classList.toggle('text-sky-400', isActive);
+        btn.classList.toggle('border-transparent', !isActive);
+        btn.classList.toggle('text-slate-400', !isActive);
+      });
+      if (tabName === 'rta') {
+        requestAnimationFrame(() => {
+          drawRtaCanvas();
+          analyzeRtaAndSuggest();
+        });
+      }
+    }
+
+    function renderSymptomGrid() {
+      const grid = document.getElementById('symptom-grid');
+      const filtered = SYMPTOMS.filter(
+        (s) => selectedSourceFilter === 'all' || s.sources.includes(selectedSourceFilter)
+      );
+      if (!filtered.some((s) => s.id === selectedSymptomId) && filtered.length > 0) {
+        selectedSymptomId = filtered[0].id;
+      }
+
+      grid.innerHTML = filtered
+        .map((s) => {
+          const active = s.id === selectedSymptomId;
+          return `
+            <button type="button" data-symptom="${s.id}" class="symptom-card text-left p-4 rounded-xl border transition ${
+              active
+                ? 'bg-sky-500/10 border-sky-500 shadow-lg shadow-sky-500/10'
+                : 'bg-slate-950/60 border-slate-800 hover:border-slate-700'
+            }">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="${s.icon}" class="w-4 h-4 ${active ? 'text-sky-400' : 'text-slate-400'}"></i>
+                  <span class="font-semibold text-sm text-white">${s.title}</span>
+                </div>
+                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full border ${s.badgeColor}">${s.badge}</span>
+              </div>
+              <p class="text-xs text-slate-400 line-clamp-2">${s.summary}</p>
+            </button>
+          `;
+        })
+        .join('');
+
+      grid.querySelectorAll('.symptom-card').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedSymptomId = btn.dataset.symptom;
+          renderSymptomGrid();
+          renderFixerResult();
+        });
+      });
+      lucide.createIcons();
+    }
+
+    function renderFixerResult() {
+      const card = document.getElementById('fixer-result-card');
+      const s = SYMPTOMS.find((item) => item.id === selectedSymptomId) || SYMPTOMS[0];
+
+      card.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-800">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400">
+              <i data-lucide="${s.icon}" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-lg font-bold text-white">${s.title}</h3>
+              <p class="text-xs text-slate-400">${s.summary}</p>
+            </div>
+          </div>
+          <span class="self-start sm:self-auto text-xs font-semibold px-3 py-1 rounded-full border ${s.badgeColor}">${s.badge}</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-7 space-y-3">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Step-by-Step Board Fix</h4>
+            <ol class="space-y-2.5">
+              ${s.steps
+                .map(
+                  (step, idx) => `
+                  <li class="flex items-start gap-3 bg-slate-950/70 border border-slate-800/80 rounded-xl p-3">
+                    <span class="w-6 h-6 rounded-full bg-sky-500/20 text-sky-300 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+                    <span class="text-sm text-slate-200 leading-relaxed">${step}</span>
+                  </li>`
+                )
+                .join('')}
+            </ol>
+          </div>
+
+          <div class="lg:col-span-5 space-y-3">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Target EQ / Knob Moves</h4>
+            <div class="space-y-2.5">
+              ${s.eqMoves
+                .map(
+                  (m) => `
+                  <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 flex items-center justify-between gap-3">
+                    <div>
+                      <div class="text-sm font-bold text-white">${m.freq}</div>
+                      <div class="text-xs text-slate-400">${m.note}</div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold whitespace-nowrap">${m.action}</span>
+                  </div>`
+                )
+                .join('')}
+            </div>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function renderFreqMap() {
+      const grid = document.getElementById('freq-map-grid');
+      grid.innerHTML = FREQ_MAP.map((f) => {
+        const isPlaying = activeToneHz === f.toneHz;
+        return `
+          <button type="button" data-hz="${f.toneHz}" class="freq-btn p-3 rounded-xl border text-left transition ${
+            isPlaying
+              ? 'bg-sky-500/20 border-sky-400 ring-2 ring-sky-400/30'
+              : `bg-slate-950/80 ${f.color} hover:bg-slate-900`
+          }">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-sm font-bold text-white">${f.hz}</span>
+              <i data-lucide="${isPlaying ? 'volume-2' : 'play'}" class="w-3.5 h-3.5 ${isPlaying ? 'text-sky-400 animate-pulse' : 'text-slate-500'}"></i>
+            </div>
+            <div class="text-xs font-semibold">${f.label}</div>
+            <div class="text-[11px] text-slate-400 mt-0.5 leading-tight">${f.desc}</div>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.freq-btn').forEach((btn) => {
+        btn.addEventListener('click', () => playRefTone(Number(btn.dataset.hz)));
+      });
+      lucide.createIcons();
+    }
+
+    function renderChannelList() {
+      const list = document.getElementById('channel-list');
+      list.innerHTML = CHANNELS.map((ch) => {
+        const active = ch.id === selectedChannelId;
+        return `
+          <button type="button" data-ch="${ch.id}" class="ch-btn w-full text-left px-3.5 py-2.5 rounded-xl border transition flex items-center justify-between gap-2 ${
+            active
+              ? 'bg-sky-500/15 border-sky-500 text-white'
+              : 'bg-slate-950/60 border-slate-800/80 text-slate-300 hover:border-slate-700'
+          }">
+            <div>
+              <div class="text-sm font-semibold">${ch.name}</div>
+              <div class="text-[11px] text-slate-400">${ch.role}</div>
+            </div>
+            <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-sky-300 hidden sm:inline">${ch.hpf}</span>
+          </button>
+        `;
+      }).join('');
+
+      list.querySelectorAll('.ch-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedChannelId = btn.dataset.ch;
+          renderChannelList();
+          renderChannelDetail();
+        });
+      });
+    }
+
+    function buildEqSvg(curvePoints) {
+      const w = 560;
+      const h = 160;
+      const toX = (f) => ((Math.log10(f) - Math.log10(20)) / (Math.log10(20000) - Math.log10(20))) * (w - 40) + 20;
+      const toY = (db) => {
+        const clamped = Math.max(-16, Math.min(12, db));
+        return 15 + ((12 - clamped) / 28) * (h - 35);
+      };
+
+      const pts = curvePoints.map((p) => [toX(p.f), toY(p.db)]);
+      let d = `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+      for (let i = 1; i < pts.length; i++) {
+        const prev = pts[i - 1];
+        const curr = pts[i];
+        const cx = ((prev[0] + curr[0]) / 2).toFixed(1);
+        d += ` Q ${prev[0].toFixed(1)} ${prev[1].toFixed(1)}, ${cx} ${((prev[1] + curr[1]) / 2).toFixed(1)}`;
+      }
+      const last = pts[pts.length - 1];
+      d += ` T ${last[0].toFixed(1)} ${last[1].toFixed(1)}`;
+
+      const zeroY = toY(0).toFixed(1);
+      const gridFreqs = [50, 100, 250, 500, 1000, 2500, 5000, 10000];
+
+      return `
+        <svg viewBox="0 0 ${w} ${h}" class="w-full h-40 bg-slate-950 rounded-xl border border-slate-800">
+          ${gridFreqs
+            .map((gf) => {
+              const gx = toX(gf).toFixed(1);
+              const label = gf >= 1000 ? `${gf / 1000}k` : gf;
+              return `
+                <line x1="${gx}" y1="12" x2="${gx}" y2="${h - 22}" stroke="#1e293b" stroke-width="1" />
+                <text x="${gx}" y="${h - 6}" fill="#64748b" font-size="10" text-anchor="middle">${label}</text>
+              `;
+            })
+            .join('')}
+          <line x1="20" y1="${zeroY}" x2="${w - 20}" y2="${zeroY}" stroke="#334155" stroke-dasharray="4 4" stroke-width="1" />
+          <path d="${d}" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" />
+          ${pts
+            .map(
+              (pt, idx) =>
+                `<circle cx="${pt[0].toFixed(1)}" cy="${pt[1].toFixed(1)}" r="4" fill="${
+                  curvePoints[idx].db >= 0 ? '#10b981' : '#f59e0b'
+                }" stroke="#0f172a" stroke-width="1.5" />`
+            )
+            .join('')}
+        </svg>
+      `;
+    }
+
+    function renderChannelDetail() {
+      const card = document.getElementById('channel-detail-card');
+      const ch = CHANNELS.find((c) => c.id === selectedChannelId) || CHANNELS[0];
+
+      card.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-400">${ch.role}</span>
+            <h2 class="text-2xl font-bold text-white">${ch.name}</h2>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-300"><strong>HPF:</strong> ${ch.hpf}</span>
+            <span class="px-3 py-1 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-300"><strong>Pan:</strong> ${ch.pan}</span>
+          </div>
+        </div>
+
+        <div class="mb-5">
+          <div class="flex items-center justify-between text-xs text-slate-400 mb-2">
+            <span class="font-semibold uppercase tracking-wider">Starting EQ Curve</span>
+            <span><span class="text-amber-400">● Cut</span> &nbsp; <span class="text-emerald-400">● Boost</span></span>
+          </div>
+          ${buildEqSvg(ch.curve)}
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-2.5">What to Cut</h3>
+            <ul class="space-y-2">
+              ${ch.cuts
+                .map(
+                  (c) => `
+                  <li class="text-xs">
+                    <span class="font-bold text-white">${c.freq} (${c.amount})</span>
+                    <div class="text-slate-400">${c.why}</div>
+                  </li>`
+                )
+                .join('')}
+            </ul>
+          </div>
+          <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-2.5">What to Boost (If Needed)</h3>
+            <ul class="space-y-2">
+              ${ch.boosts
+                .map(
+                  (b) => `
+                  <li class="text-xs">
+                    <span class="font-bold text-white">${b.freq} (${b.amount})</span>
+                    <div class="text-slate-400">${b.why}</div>
+                  </li>`
+                )
+                .join('')}
+            </ul>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 text-xs text-slate-300">
+            <strong class="text-sky-400">Compression:</strong> ${ch.comp}
+          </div>
+          <div class="bg-sky-500/10 border border-sky-500/25 rounded-xl p-3.5 text-xs text-sky-200 flex items-start gap-2.5">
+            <i data-lucide="lightbulb" class="w-4 h-4 text-sky-400 shrink-0 mt-0.5"></i>
+            <span><strong>Volunteer Tip:</strong> ${ch.tip}</span>
+          </div>
+        </div>
+      `;
+      lucide.createIcons();
+    }
+
+    function renderSimulatorChannels() {
+      const container = document.getElementById('console-channels');
+      const defs = [
+        { key: 'kickBass', name: 'Kick & Bass', sub: 'Low-End Bus', color: 'border-indigo-500/40' },
+        { key: 'keys', name: 'Keys / Pad', sub: 'Harmonic Glue', color: 'border-sky-500/40' },
+        { key: 'acoustic', name: 'Acoustic', sub: 'Rhythm Guitar', color: 'border-amber-500/40' },
+        { key: 'vocal', name: 'Lead Vocal', sub: 'Worship Leader', color: 'border-emerald-500/40' }
+      ];
+
+      container.innerHTML = defs
+        .map((d) => {
+          const st = simState[d.key];
+          return `
+            <div class="bg-slate-900 border ${d.color} rounded-2xl p-4 flex flex-col gap-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="font-bold text-white text-sm">${d.name}</h3>
+                  <p class="text-[11px] text-slate-400">${d.sub}</p>
+                </div>
+                <button type="button" data-ch="${d.key}" data-action="hpf" class="sim-btn px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${
+                  st.hpf
+                    ? 'bg-sky-500 text-slate-950 border-sky-400'
+                    : 'bg-slate-950 text-slate-400 border-slate-800 hover:border-slate-700'
+                }">
+                  HPF ${st.hpf ? 'ON' : 'OFF'}
+                </button>
+              </div>
+
+              <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-2.5">
+                <div>
+                  <div class="flex justify-between text-[11px] mb-1">
+                    <span class="text-slate-400">High (5 kHz)</span>
+                    <span class="font-mono text-sky-300">${st.high > 0 ? '+' : ''}${st.high} dB</span>
+                  </div>
+                  <input type="range" min="-8" max="8" step="1" value="${st.high}" data-ch="${d.key}" data-param="high" class="sim-range console-slider w-full" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[11px] mb-1">
+                    <span class="text-slate-400">Mid (1.1 kHz)</span>
+                    <span class="font-mono text-amber-300">${st.mid > 0 ? '+' : ''}${st.mid} dB</span>
+                  </div>
+                  <input type="range" min="-8" max="8" step="1" value="${st.mid}" data-ch="${d.key}" data-param="mid" class="sim-range console-slider amber-thumb w-full" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[11px] mb-1">
+                    <span class="text-slate-400">Low (150 Hz)</span>
+                    <span class="font-mono text-emerald-300">${st.low > 0 ? '+' : ''}${st.low} dB</span>
+                  </div>
+                  <input type="range" min="-8" max="8" step="1" value="${st.low}" data-ch="${d.key}" data-param="low" class="sim-range console-slider emerald-thumb w-full" />
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs mb-1.5">
+                  <span class="font-semibold text-slate-300">Channel Fader</span>
+                  <span class="font-mono font-bold text-white">${st.fader}%</span>
+                </div>
+                <input type="range" min="0" max="100" step="1" value="${st.fader}" data-ch="${d.key}" data-param="fader" class="sim-range console-slider w-full" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" data-ch="${d.key}" data-action="mute" class="sim-btn py-1.5 rounded-lg text-xs font-bold border transition ${
+                  st.mute
+                    ? 'bg-rose-500 text-white border-rose-400'
+                    : 'bg-slate-950 text-slate-400 border-slate-800 hover:border-slate-700'
+                }">
+                  MUTE
+                </button>
+                <button type="button" data-ch="${d.key}" data-action="solo" class="sim-btn py-1.5 rounded-lg text-xs font-bold border transition ${
+                  st.solo
+                    ? 'bg-amber-400 text-slate-950 border-amber-300'
+                    : 'bg-slate-950 text-slate-400 border-slate-800 hover:border-slate-700'
+                }">
+                  SOLO
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      container.querySelectorAll('.sim-range').forEach((inp) => {
+        inp.addEventListener('input', (e) => {
+          const { ch, param } = e.target.dataset;
+          simState[ch][param] = Number(e.target.value);
+          const valSpan = e.target.previousElementSibling.querySelector('span:last-child');
+          if (param === 'fader') {
+            valSpan.textContent = `${simState[ch][param]}%`;
+          } else {
+            const v = simState[ch][param];
+            valSpan.textContent = `${v > 0 ? '+' : ''}${v} dB`;
+          }
+          applySimAudioParams();
+          updateChallengeScore();
+        });
+      });
+
+      container.querySelectorAll('.sim-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const { ch, action } = btn.dataset;
+          simState[ch][action] = !simState[ch][action];
+          renderSimulatorChannels();
+          applySimAudioParams();
+          updateChallengeScore();
+        });
+      });
+    }
+
+    function updateChallengeScore() {
+      const chObj = SIM_CHALLENGES[currentChallenge];
+      const scoreBox = document.getElementById('sim-score-box');
+      const scoreVal = document.getElementById('sim-score-value');
+      if (!chObj || !chObj.target) {
+        scoreBox.classList.add('hidden');
+        scoreBox.classList.remove('flex');
+        return;
+      }
+
+      scoreBox.classList.remove('hidden');
+      scoreBox.classList.add('flex');
+
+      let totalChecks = 0;
+      let passed = 0;
+      Object.keys(chObj.target).forEach((k) => {
+        const tgt = chObj.target[k];
+        const cur = simState[k];
+        totalChecks += 5;
+        if (cur.hpf === tgt.hpf) passed++;
+        if (cur.fader >= tgt.fader[0] && cur.fader <= tgt.fader[1]) passed++;
+        if (cur.low >= tgt.low[0] && cur.low <= tgt.low[1]) passed++;
+        if (cur.mid >= tgt.mid[0] && cur.mid <= tgt.mid[1]) passed++;
+        if (cur.high >= tgt.high[0] && cur.high <= tgt.high[1]) passed++;
+      });
+
+      const pct = Math.round((passed / totalChecks) * 100);
+      scoreVal.textContent = `${pct}%`;
+      if (pct >= 90) {
+        scoreVal.className = 'text-sm font-bold text-emerald-400';
+      } else if (pct >= 65) {
+        scoreVal.className = 'text-sm font-bold text-amber-400';
+      } else {
+        scoreVal.className = 'text-sm font-bold text-sky-400';
+      }
+    }
+
+    function renderChecklist() {
+      const container = document.getElementById('checklist-container');
+      let total = 0;
+      let done = 0;
+
+      container.innerHTML = CHECKLIST_GROUPS.map((grp) => {
+        const itemsHtml = grp.items
+          .map((item) => {
+            total++;
+            const checked = Boolean(checklistState[item.id]);
+            if (checked) done++;
+            return `
+              <label class="flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition ${
+                checked
+                  ? 'bg-emerald-500/10 border-emerald-500/30 text-slate-300'
+                  : 'bg-slate-950/70 border-slate-800 hover:border-slate-700 text-slate-200'
+              }">
+                <input type="checkbox" data-cid="${item.id}" ${checked ? 'checked' : ''} class="cl-check mt-0.5 w-4 h-4 rounded accent-emerald-500 cursor-pointer" />
+                <span class="text-sm leading-relaxed ${checked ? 'line-through text-slate-400' : ''}">${item.text}</span>
+              </label>
+            `;
+          })
+          .join('');
+
+        return `
+          <div>
+            <h3 class="text-sm font-bold text-sky-400 mb-2.5">${grp.title}</h3>
+            <div class="space-y-2">${itemsHtml}</div>
+          </div>
+        `;
+      }).join('');
+
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById('checklist-percent').textContent = `${pct}% Complete`;
+      document.getElementById('checklist-progress-bar').style.width = `${pct}%`;
+      document.getElementById('header-progress-text').textContent = `Checklist: ${done}/${total}`;
+
+      container.querySelectorAll('.cl-check').forEach((box) => {
+        box.addEventListener('change', (e) => {
+          checklistState[e.target.dataset.cid] = e.target.checked;
+          try {
+            localStorage.setItem('sanctuarymix_checklist_v1', JSON.stringify(checklistState));
+          } catch (err) {}
+          renderChecklist();
+        });
+      });
+    }
+
+
+
+    // ==================== NO SIGNAL / X32 TROUBLESHOOTER ====================
+    const NOSIG_TYPES = [
+      {
+        id: 'wired-mic',
+        label: 'Wired Vocal Mic',
+        icon: 'mic',
+        steps: [
+          { title: '1. Check Mic & XLR Cable on Stage', detail: 'Make sure the mic switch (if it has one, like an SM58S) is ON. Swap the XLR cable with a known working mic to rule out a broken cable.' },
+          { title: '2. Check Stage Box Port & X32 Routing', detail: 'Confirm which Stage Box socket (e.g., AES50 A1–A16) the XLR is plugged into. On the X32, press ROUTING > HOME and verify Inputs 1–16 match your Stage Box (AES50 A1–8 / A9–16).' },
+          { title: '3. Check Preamp Gain & Channel Meter', detail: 'Select the channel on the X32 and watch the top-left Preamp meter while someone speaks. If you see green signal there, the Stage Box is working—the issue is routing/muting on the board.' },
+          { title: '4. Check Mute, Mute Groups, DCA & Main LR', detail: 'Ensure the channel MUTE button is dark (unmuted), check bottom-right MUTE GROUPS 1–6, verify SENDS ON FADER is OFF, and confirm the MAIN LR assign button is lit.' }
+        ]
+      },
+      {
+        id: 'condenser',
+        label: 'Condenser / Choir / Pulpit',
+        icon: 'sparkles',
+        steps: [
+          { title: '1. Turn ON +48V Phantom Power', detail: 'Condenser mics and active DIs will produce ZERO signal without 48V. Select the channel on the X32, look at CONFIG/PREAMP, and press the +48V button (or hold it if prompted).' },
+          { title: '2. Check Stage Box Port & Pad', detail: 'Verify the XLR is seated firmly in the Stage Box. If there is a physical pad switch on the mic, set it to 0 dB unless it is clipping.' },
+          { title: '3. Check Noise Gate Threshold', detail: 'Quiet choir or pulpit mics often get blocked by a Gate. Press GATE > VIEW and temporarily turn the Gate OFF to test.' },
+          { title: '4. Check Main LR & Fader', detail: 'Confirm the channel is assigned to MAIN LR, SENDS ON FADER is OFF, and bring the fader up to 0 dB (unity).' }
+        ]
+      },
+      {
+        id: 'wireless',
+        label: 'Wireless (Lav / Handheld)',
+        icon: 'radio',
+        steps: [
+          { title: '1. Check Transmitter Power, Mute & Battery', detail: 'Check the handheld or beltpack screen: is it powered on, not muted (MUTE switch/button), and showing at least 2 bars of battery?' },
+          { title: '2. Check Receiver RF & AF Meters', detail: 'Look at the wireless receiver rack: RF meter = antenna link to mic; AF meter = audio arriving. If RF is blank, check frequency/channel match. If AF moves when speaking, the mic & receiver work!' },
+          { title: '3. Check Receiver-to-X32 Connection', detail: 'Verify the XLR from the back of the receiver goes to the right Stage Box or Local X32 input, and check ROUTING > HOME on the X32.' },
+          { title: '4. Check X32 Channel Strip', detail: 'Confirm Gain is set, Gate is OFF (for pastor/speaking mics), Mute/Mute Group is off, and MAIN LR is lit.' }
+        ]
+      },
+      {
+        id: 'di-inst',
+        label: 'Keys / Acoustic / Bass (DI)',
+        icon: 'guitar',
+        steps: [
+          { title: '1. Check Instrument Volume & Cable', detail: 'Ask the musician if their guitar/keyboard volume knob is turned up, and check if an active acoustic/bass preamp needs a 9V battery.' },
+          { title: '2. Check DI Box & 48V (Active DIs)', detail: 'If using an active DI box (like Radial J48), turn ON +48V on the X32 channel. Check that the DI Pad (-15/-20 dB) is not muting a quiet source.' },
+          { title: '3. Check Stage Box & X32 Input Patch', detail: 'Confirm the XLR from the DI goes into the expected Stage Box channel and that ROUTING > HOME maps that AES50 block to the channel.' },
+          { title: '4. Check Stereo Link / Polarity / LR', detail: 'If Keys are stereo, ensure both L and R channels are unmuted, assigned to MAIN LR, and neither has Polarity (Ø) inverted if mono-summed.' }
+        ]
+      },
+      {
+        id: 'stagebox-all',
+        label: 'All Stage Box Inputs Dead',
+        icon: 'server-crash',
+        steps: [
+          { title: '1. Check AES50 Sync Light on X32', detail: 'Look at the top status bar of the X32 screen: A or B should be GREEN. If RED or flashing, the X32 is not talking to the Stage Box.' },
+          { title: '2. Check EtherCON Cat5e Cable & Port', detail: 'Ensure the shielded Cat5e/Cat6 cable is plugged into AES50-A on the X32 and AES50-A on the Stage Box (not Ultranet or Network!). Reseat both ends.' },
+          { title: '3. Check Stage Box Power & Mode', detail: 'Confirm the Stage Box is powered on and its front panel mode/sample rate matches 48 kHz (standard X32 internal clock).' },
+          { title: '4. Verify X32 Clock & Routing', detail: 'Press SETUP > CONFIG: Synchronization should be Internal (48 kHz) on FOH X32. Press ROUTING > HOME: Inputs should be set to AES50 A1–8, A9–16, etc.' }
+        ]
+      },
+      {
+        id: 'dante-stream',
+        label: 'Dante / Mac Mini / Stream',
+        icon: 'network',
+        steps: [
+          { title: '1. Check X-Dante Switched Mode & Subnet', detail: 'Your X-Dante card runs in Switched Mode (192.168.1.x / 255.255.255.0) with Mac Mini on Port 1 and Streaming PC on Port 2. Verify both Ethernet links are green.' },
+          { title: '2. Check X32 CARD Out Routing', detail: 'In Preset 2 (AES50-A), CARD Out 1–32 sends A1–32 pre-fader preamp splits to Mac Mini DVS Rx 1–32. Confirm ROUTING > CARD OUT matches your active input source.' },
+          { title: '3. Check Mac Mini DAW & DVS Tx 1–2', detail: 'Verify Dante Virtual Soundcard (DVS) is running on the Mac Mini, receiving Rx 1–32, and sending the mixed stereo master out on DVS Tx 1–2.' },
+          { title: '4. Check Streaming PC Subscription', detail: 'In Dante Controller, verify Video Streaming PC (DVS Rx 1–2) is subscribed with green checkmarks to Mac Mini DVS Tx 1–2, and OBS/vMix is listening to DVS 1–2.' }
+        ]
+      }
+    ];
+
+    let selectedNoSigType = 'wired-mic';
+    let noSigChecked = {};
+
+    let x32Patch = [
+      { ch: 'Ch 01', name: 'Kick', source: 'AES50 A1', p48: false, hpf: 'ON', lr: 'ON', type: 'wired-mic' },
+      { ch: 'Ch 02', name: 'Snare', source: 'AES50 A2', p48: false, hpf: 'ON', lr: 'ON', type: 'wired-mic' },
+      { ch: 'Ch 03', name: 'HighTom', source: 'AES50 A3', p48: false, hpf: 'ON', lr: 'ON', type: 'wired-mic' },
+      { ch: 'Ch 04', name: 'FloorTom', source: 'AES50 A4', p48: false, hpf: 'ON', lr: 'ON', type: 'wired-mic' },
+      { ch: 'Ch 05', name: 'OH L', source: 'AES50 A5', p48: true, hpf: 'ON', lr: 'ON', type: 'condenser' },
+      { ch: 'Ch 06', name: 'OH R', source: 'AES50 A6', p48: true, hpf: 'ON', lr: 'ON', type: 'condenser' },
+      { ch: 'Ch 07', name: 'Drum Pad', source: 'AES50 A7', p48: false, hpf: 'ON', lr: 'ON', type: 'di-inst' },
+      { ch: 'Ch 08', name: 'Bass', source: 'AES50 A8', p48: false, hpf: 'ON', lr: 'ON', type: 'di-inst' },
+      { ch: 'Ch 09', name: 'Guitar 1', source: 'AES50 A9', p48: false, hpf: 'ON', lr: 'OFF', type: 'di-inst' },
+      { ch: 'Ch 10', name: 'Piano L', source: 'AES50 A10', p48: false, hpf: 'ON', lr: 'ON', type: 'di-inst' },
+      { ch: 'Ch 11', name: 'Acoustic', source: 'AES50 A11', p48: false, hpf: 'ON', lr: 'ON', type: 'di-inst' },
+      { ch: 'Ch 12', name: 'Keys', source: 'AES50 A12', p48: false, hpf: 'ON', lr: 'ON', type: 'di-inst' },
+      { ch: 'Ch 13', name: 'Synth L', source: 'AES50 A13', p48: true, hpf: 'ON', lr: 'ON', type: 'condenser' },
+      { ch: 'Ch 14', name: 'Synth R', source: 'AES50 A14', p48: true, hpf: 'ON', lr: 'ON', type: 'condenser' },
+      { ch: 'Ch 15', name: 'MD (drums)', source: 'AES50 A15', p48: false, hpf: 'ON', lr: 'ON', type: 'wired-mic' },
+      { ch: 'Ch 16', name: 'MD (outside)', source: 'AES50 A16', p48: false, hpf: 'OFF', lr: 'ON', type: 'wired-mic' },
+      { ch: 'Ch 17', name: 'Mic 1', source: 'Local 17', p48: false, hpf: 'ON', lr: 'ON', type: 'wired-mic' },
+      { ch: 'Ch 18', name: 'Mic 2', source: 'Local 18', p48: false, hpf: 'ON', lr: 'ON', type: 'wired-mic' },
+      { ch: 'Ch 19', name: 'Mic 3', source: 'Local 19', p48: false, hpf: 'ON', lr: 'ON', type: 'wired-mic' },
+      { ch: 'Ch 20', name: 'Mic 4', source: 'Local 20', p48: false, hpf: 'ON', lr: 'ON', type: 'wired-mic' },
+      { ch: 'Ch 21', name: 'Mic 5', source: 'Local 21', p48: false, hpf: 'ON', lr: 'ON', type: 'wired-mic' },
+      { ch: 'Ch 22', name: 'Mic 6', source: 'Local 22', p48: false, hpf: 'ON', lr: 'ON', type: 'wired-mic' },
+      { ch: 'Ch 23', name: 'Mic 7', source: 'Local 23', p48: false, hpf: 'ON', lr: 'ON', type: 'wired-mic' },
+      { ch: 'Ch 24', name: 'Mic 8', source: 'Local 24', p48: false, hpf: 'ON', lr: 'ON', type: 'wired-mic' },
+      { ch: 'Ch 25', name: 'Mic 9', source: 'Local 25', p48: false, hpf: 'ON', lr: 'ON', type: 'wired-mic' },
+      { ch: 'Ch 26', name: 'Host 1', source: 'Local 26', p48: false, hpf: 'ON', lr: 'ON', type: 'wireless' },
+      { ch: 'Ch 27', name: 'Host 2', source: 'Local 27', p48: false, hpf: 'ON', lr: 'ON', type: 'wireless' },
+      { ch: 'Ch 28', name: 'Playback', source: 'Local 28', p48: false, hpf: 'OFF', lr: 'OFF', type: 'di-inst' },
+      { ch: 'Ch 29', name: 'Click (AJ)', source: 'AES50 A29', p48: false, hpf: 'ON', lr: 'ON', type: 'di-inst' },
+      { ch: 'Ch 30', name: 'RTA', source: 'Local 30', p48: true, hpf: 'OFF', lr: 'ON', type: 'condenser' },
+      { ch: 'Ch 31', name: 'Lapel mic', source: 'Local 31', p48: false, hpf: 'ON', lr: 'ON', type: 'wireless' },
+      { ch: 'Ch 32', name: 'Ch 32', source: 'Local 32', p48: false, hpf: 'ON', lr: 'ON', type: 'wired-mic' }
+    ];
+
+    function renderNoSigTypes() {
+      const grid = document.getElementById('nosig-type-grid');
+      if (!grid) return;
+      grid.innerHTML = NOSIG_TYPES.map((t) => {
+        const active = t.id === selectedNoSigType;
+        return `
+          <button type="button" data-nstype="${t.id}" class="nosig-type-btn p-3 rounded-xl border text-left transition flex items-center gap-2.5 ${
+            active
+              ? 'bg-sky-500/15 border-sky-500 text-white shadow-lg shadow-sky-500/10'
+              : 'bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-700'
+          }">
+            <i data-lucide="${t.icon}" class="w-4 h-4 ${active ? 'text-sky-400' : 'text-slate-400'} shrink-0"></i>
+            <span class="text-xs font-semibold leading-tight">${t.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.nosig-type-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedNoSigType = btn.dataset.nstype;
+          renderNoSigTypes();
+          renderNoSigSteps();
+        });
+      });
+      lucide.createIcons();
+    }
+
+    function renderNoSigSteps() {
+      const card = document.getElementById('nosig-steps-card');
+      if (!card) return;
+      const t = NOSIG_TYPES.find((item) => item.id === selectedNoSigType) || NOSIG_TYPES[0];
+      card.innerHTML = `
+        <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+          <div class="flex items-center gap-2">
+            <i data-lucide="${t.icon}" class="w-4 h-4 text-sky-400"></i>
+            <h3 class="text-sm font-bold text-white">${t.label} — Signal Check</h3>
+          </div>
+          <span class="text-[11px] text-slate-400">Check off as you verify</span>
+        </div>
+        <div class="space-y-2.5">
+          ${t.steps
+            .map((s, idx) => {
+              const key = `${t.id}_${idx}`;
+              const checked = Boolean(noSigChecked[key]);
+              return `
+                <label class="flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition ${
+                  checked
+                    ? 'bg-emerald-500/10 border-emerald-500/30 text-slate-300'
+                    : 'bg-slate-900/80 border-slate-800 hover:border-slate-700 text-slate-200'
+                }">
+                  <input type="checkbox" data-nskey="${key}" ${checked ? 'checked' : ''} class="ns-check mt-0.5 w-4 h-4 rounded accent-emerald-500 cursor-pointer" />
+                  <div>
+                    <div class="text-sm font-bold ${checked ? 'line-through text-slate-400' : 'text-white'}">${s.title}</div>
+                    <p class="text-xs text-slate-400 mt-0.5 leading-relaxed">${s.detail}</p>
+                  </div>
+                </label>
+              `;
+            })
+            .join('')}
+        </div>
+      `;
+
+      card.querySelectorAll('.ns-check').forEach((box) => {
+        box.addEventListener('change', (e) => {
+          noSigChecked[e.target.dataset.nskey] = e.target.checked;
+          renderNoSigSteps();
+        });
+      });
+      lucide.createIcons();
+    }
+
+    const X32_ROUTING_PRESETS = {
+      uin: {
+        inSrc: 'UIN1–32: Ch 1–16 = AES50 A1–16 (S16) • Ch 17–28 & 30–32 = Local • Ch 29 = AES50 A29',
+        cardOut: 'UIN1–32 (Pre-fader split) → X-Dante Card Out 1–32 → Mac Mini DVS Rx 1–32',
+        aesOut: 'Out 1–16 (AES50 Ch 1–16) & P16 1–16 (AES50 Ch 17–32)'
+      },
+      aes50a: {
+        inSrc: 'AES50-A 1–32 (S16 Stagebox) → X32 Ch 1–32',
+        cardOut: 'AES50-A 1–32 (Pre-fader split) → Mac Mini DVS Rx 1–32',
+        aesOut: 'Out 1–16 (AES50 Ch 1–16) & P16 1–16 (AES50 Ch 17–32)'
+      },
+      local: {
+        inSrc: 'Local XLRs AN1–32 → X32 Ch 1–32 (Aux 1–4 Local)',
+        cardOut: 'Local AN1–32 (Pre-fader split) → Mac Mini DVS Rx 1–32',
+        aesOut: 'Out 1–16 (AES50 Ch 1–16) & P16 1–16 (AES50 Ch 17–32)'
+      },
+      aes50b: {
+        inSrc: 'AES50-B 1–32 (Stagebox B) → X32 Ch 1–32',
+        cardOut: 'AES50-B 1–32 (Pre-fader split) → Mac Mini DVS Rx 1–32',
+        aesOut: 'Out 1–16 (AES50 Ch 1–16) & P16 1–16 (AES50 Ch 17–32)'
+      },
+      card: {
+        inSrc: 'X-Dante Card 1–32 (Mac Mini DAW Playback) → X32 Ch 1–32',
+        cardOut: 'Local AN1–32 → X-Dante Card Out 1–32',
+        aesOut: 'Out 1–16 (AES50 Ch 1–16) & P16 1–16 (AES50 Ch 17–32)'
+      }
+    };
+    let selectedX32Preset = 'uin';
+
+    function renderX32PresetSummary() {
+      const box = document.getElementById('x32-preset-summary');
+      if (!box) return;
+      const p = X32_ROUTING_PRESETS[selectedX32Preset];
+      box.innerHTML = `
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5">
+          <div class="text-[11px] font-bold uppercase text-sky-400 mb-1">X32 Inputs (/routing/IN)</div>
+          <div class="text-slate-200 leading-relaxed">${p.inSrc}</div>
+        </div>
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5">
+          <div class="text-[11px] font-bold uppercase text-emerald-400 mb-1">Dante &amp; Stream (Switched 192.168.1.x)</div>
+          <div class="text-slate-200 leading-relaxed">${p.cardOut} • Mac Mini DVS Tx 1–2 → Streaming PC Rx 1–2</div>
+        </div>
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5">
+          <div class="text-[11px] font-bold uppercase text-amber-400 mb-1">S16 &amp; P16 Out (AES50 A &amp; B)</div>
+          <div class="text-slate-200 leading-relaxed">${p.aesOut}</div>
+        </div>
+      `;
+    }
+
+    function renderX32Patch() {
+      const tbody = document.getElementById('x32-patch-tbody');
+      if (!tbody) return;
+      tbody.innerHTML = x32Patch
+        .map(
+          (row) => `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="py-2.5 px-3 font-mono font-bold text-sky-400">${row.ch}</td>
+            <td class="py-2.5 px-3 font-semibold text-white">${row.name}</td>
+            <td class="py-2.5 px-3 text-slate-300 font-mono">${row.source}</td>
+            <td class="py-2.5 px-3">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${row.p48 ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30' : 'bg-slate-800 text-slate-400'}">${row.p48 ? '+48V' : 'OFF'}</span>
+            </td>
+            <td class="py-2.5 px-3 text-slate-300 font-mono">${row.hpf}</td>
+            <td class="py-2.5 px-3">
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${row.lr === 'OFF' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30' : 'bg-emerald-500/15 text-emerald-300'}">${row.lr || 'ON'}</span>
+            </td>
+            <td class="py-2.5 px-3 text-right">
+              <button type="button" data-patchtype="${row.type}" data-patchname="${row.name}" class="patch-troubleshoot-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 text-[11px] font-semibold border border-slate-700 transition">
+                Troubleshoot
+              </button>
+            </td>
+          </tr>
+        `
+        )
+        .join('');
+
+      tbody.querySelectorAll('.patch-troubleshoot-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedNoSigType = btn.dataset.patchtype || 'wired-mic';
+          renderNoSigTypes();
+          renderNoSigSteps();
+          showToast(`Loaded signal check for ${btn.dataset.patchname}`);
+          document.getElementById('tab-nosignal').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+    }
+
+    function parseX32Scene(text, filename) {
+      const lines = text.split(/\r?\n/);
+      const channels = {};
+      for (let i = 1; i <= 32; i++) {
+        const num = String(i).padStart(2, '0');
+        channels[num] = { ch: `Ch ${num}`, name: `Ch ${num}`, src: i, p48: false, hpf: 'OFF', lr: 'ON', type: 'wired-mic' };
+      }
+      let userIn = [];
+      const headamps = {};
+      let foundAny = false;
+
+      for (const line of lines) {
+        const t = line.trim();
+        if (t.startsWith('/config/userrout/in ')) {
+          userIn = t.split(/\s+/).slice(1).map((x) => parseInt(x, 10));
+        }
+        let m = t.match(/^\/ch\/(\d{2})\/config\s+"([^"]*)"\s+\d+\s+\S+\s+(\d+)/);
+        if (m && channels[m[1]]) {
+          channels[m[1]].name = m[2].trim() || `Ch ${m[1]}`;
+          channels[m[1]].src = parseInt(m[3], 10);
+          foundAny = true;
+        }
+        m = t.match(/^\/ch\/(\d{2})\/preamp\s+\S+\s+\S+\s+(ON|OFF)/i);
+        if (m && channels[m[1]]) {
+          channels[m[1]].hpf = m[2].toUpperCase();
+        }
+        m = t.match(/^\/ch\/(\d{2})\/mix\s+(ON|OFF)\s+\S+\s+(ON|OFF)/i);
+        if (m && channels[m[1]]) {
+          channels[m[1]].lr = m[2].toUpperCase();
+        }
+        m = t.match(/^\/headamp\/(\d{3})\s+\S+\s+(ON|OFF)/i);
+        if (m) {
+          headamps[parseInt(m[1], 10)] = m[2].toUpperCase() === 'ON';
+        }
+      }
+
+      if (!foundAny) {
+        showToast('Could not detect X32 channel lines in that file.');
+        return;
+      }
+
+      x32Patch = Object.keys(channels).map((k) => {
+        const item = channels[k];
+        const code = userIn.length >= item.src ? userIn[item.src - 1] : item.src;
+        let source = `Input ${code}`;
+        let p48 = false;
+        if (code >= 1 && code <= 32) {
+          source = `Local ${code}`;
+          p48 = Boolean(headamps[code - 1]);
+        } else if (code >= 33 && code <= 80) {
+          source = `AES50 A${code - 32}`;
+          p48 = Boolean(headamps[code - 1]);
+        } else if (code >= 81 && code <= 128) {
+          source = `AES50 B${code - 80}`;
+        }
+        const nl = item.name.toLowerCase();
+        let type = 'wired-mic';
+        if (nl.includes('lapel') || nl.includes('wireless') || nl.includes('host')) type = 'wireless';
+        else if (p48 || nl.includes('oh ') || nl.includes('rta')) type = 'condenser';
+        else if (['bass', 'guitar', 'piano', 'acoustic', 'keys', 'synth', 'pad', 'playback', 'click'].some((w) => nl.includes(w))) type = 'di-inst';
+
+        return { ch: item.ch, name: item.name, source, p48, hpf: item.hpf, lr: item.lr, type };
+      });
+
+      document.getElementById('x32-scene-status').textContent = `Loaded X32 Scene: ${filename} (32 channels)`;
+      renderX32Patch();
+      showToast(`Imported X32 scene: ${filename}`);
+    }
+
+    // ==================== MULTI-PROVIDER AI TROUBLESHOOTER ====================
+    const AI_DEFAULTS = {
+      gemini: { model: 'gemini-2.5-flash', endpoint: '' },
+      openai: { model: 'gpt-4o-mini', endpoint: 'https://api.openai.com/v1/chat/completions' },
+      anthropic: { model: 'claude-3-5-sonnet-latest', endpoint: 'https://api.anthropic.com/v1/messages' },
+      custom: { model: 'llama-3.3-70b-versatile', endpoint: 'https://api.groq.com/openai/v1/chat/completions' }
+    };
+
+    function getSavedAiKey(provider) {
+      try {
+        return localStorage.getItem(`sanctuarymix_key_${provider}`) || localStorage.getItem('sanctuarymix_gemini_key') || '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function updateAiProviderUI() {
+      const provider = document.getElementById('ai-provider-select').value;
+      const modelInp = document.getElementById('ai-model-input');
+      const epWrap = document.getElementById('ai-endpoint-wrap');
+      const epInp = document.getElementById('ai-endpoint-input');
+      const keyInp = document.getElementById('gemini-api-key');
+
+      modelInp.value = AI_DEFAULTS[provider].model;
+      if (provider === 'custom') {
+        epWrap.classList.remove('hidden');
+        epWrap.classList.add('flex');
+        if (!epInp.value) epInp.value = AI_DEFAULTS.custom.endpoint;
+      } else {
+        epWrap.classList.add('hidden');
+        epWrap.classList.remove('flex');
+      }
+      keyInp.value = getSavedAiKey(provider);
+    }
+
+    async function askGeminiX32() {
+      const provider = document.getElementById('ai-provider-select').value;
+      const model = document.getElementById('ai-model-input').value.trim() || AI_DEFAULTS[provider].model;
+      const customEp = document.getElementById('ai-endpoint-input').value.trim();
+      const keyInput = document.getElementById('gemini-api-key');
+      const promptInput = document.getElementById('gemini-prompt-input');
+      const respBox = document.getElementById('gemini-response-box');
+      const askBtn = document.getElementById('btn-ask-gemini');
+
+      const apiKey = (keyInput.value || getSavedAiKey(provider)).trim();
+      const question = promptInput.value.trim();
+
+      if (!question) {
+        showToast('Type a troubleshooting question first');
+        return;
+      }
+
+      if (!apiKey && provider !== 'custom') {
+        respBox.classList.remove('hidden');
+        respBox.className = 'bg-amber-500/10 border border-amber-500/30 rounded-xl p-4 text-xs sm:text-sm text-amber-200 leading-relaxed';
+        respBox.textContent = `No ${provider.toUpperCase()} API key entered yet. Paste your API key above and click Save Key, or use the built-in X32 signal-flow checklist above.`;
+        return;
+      }
+
+      askBtn.disabled = true;
+      askBtn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Thinking...</span>';
+      lucide.createIcons();
+      respBox.classList.remove('hidden');
+      respBox.className = 'bg-slate-950 border border-slate-800 rounded-xl p-4 text-sm text-slate-400';
+      respBox.textContent = 'Checking your X32 patch and generating step-by-step fix...';
+
+      const patchSummary = x32Patch
+        .map((r) => `${r.ch}: ${r.name} | Source=${r.source} | 48V=${r.p48 ? 'ON' : 'OFF'} | HPF=${r.hpf} | LR=${r.lr || 'ON'}`)
+        .join('\n');
+
+      const systemPrompt = `You are an expert church Front of House (FOH) audio engineer helping a volunteer troubleshoot their specific church audio rig:
+- Main FOH Console: Behringer X32 with X-Dante expansion card.
+- Stageboxes & Personal Monitors: S16 Stageboxes on AES50-A / AES50-B (mirrored Out 1–16 on AES50 Ch 1–16, and Ultranet P16 1–16 on AES50 Ch 17–32).
+- Dante Network: X-Dante Card in Switched Mode (192.168.1.x / 255.255.255.0). Mac Mini (DAW) on Port 1 receives DVS Rx 1–32 (pre-fader preamp splits) and sends stereo mix on DVS Tx 1–2. Video Streaming PC on Port 2 subscribes DVS Rx 1–2 to Mac Mini DVS Tx 1–2 for OBS/vMix.
+
+Give clear, calm, step-by-step instructions using exact Behringer X32 button names (ROUTING > HOME, CARD OUT, CONFIG/PREAMP, +48V, SENDS ON FADER, MAIN LR, MUTE GROUP, SETUP > CONFIG) and Dante Controller checks when relevant.
+
+Current Active Routing Preset: ${selectedX32Preset}
+Current X32 Channel Patch:
+${patchSummary}
+
+Selected troubleshooter category: ${selectedNoSigType}`;
+
+      try {
+        let answer = '';
+        if (provider === 'gemini') {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+              contents: [{ role: 'user', parts: [{ text: question }] }]
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data?.error?.message || `API error (${res.status})`);
+          answer = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        } else if (provider === 'anthropic') {
+          const res = await fetch(AI_DEFAULTS.anthropic.endpoint, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-api-key': apiKey,
+              'anthropic-version': '2023-06-01',
+              'anthropic-dangerous-direct-browser-access': 'true'
+            },
+            body: JSON.stringify({
+              model,
+              max_tokens: 800,
+              system: systemPrompt,
+              messages: [{ role: 'user', content: question }]
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data?.error?.message || `API error (${res.status})`);
+          answer = data?.content?.[0]?.text || '';
+        } else {
+          const endpoint = provider === 'openai' ? AI_DEFAULTS.openai.endpoint : customEp;
+          if (!endpoint || !endpoint.startsWith('https://')) {
+            throw new Error('Enter a valid https:// OpenAI-compatible Endpoint URL.');
+          }
+          const headers = { 'Content-Type': 'application/json' };
+          if (apiKey) headers['Authorization'] = `Bearer ${apiKey}`;
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({
+              model,
+              messages: [
+                { role: 'system', content: systemPrompt },
+                { role: 'user', content: question }
+              ]
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data?.error?.message || `API error (${res.status})`);
+          answer = data?.choices?.[0]?.message?.content || '';
+        }
+
+        if (!answer) throw new Error('Empty response from AI provider.');
+        respBox.className = 'bg-slate-950 border border-indigo-500/30 rounded-xl p-4 text-sm text-slate-200 leading-relaxed whitespace-pre-wrap';
+        respBox.textContent = answer;
+      } catch (err) {
+        respBox.className = 'bg-rose-500/10 border border-rose-500/30 rounded-xl p-4 text-xs sm:text-sm text-rose-200 leading-relaxed';
+        respBox.textContent = `Could not reach ${provider.toUpperCase()} API: ${err.message}. Verify your API key/endpoint or use the built-in X32 checklist above.`;
+      } finally {
+        askBtn.disabled = false;
+        askBtn.innerHTML = '<i data-lucide="send" class="w-4 h-4"></i><span>Ask AI</span>';
+        lucide.createIcons();
+      }
+    }
+
+    // ==================== RTA & EQ ADVISOR ====================
+    const ISO_BANDS = [20, 25, 31.5, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 3150, 4000, 5000, 6300, 8000, 10000, 12500, 16000, 20000];
+
+    const RTA_TARGETS = {
+      worship: [-10, -8, -5, -2, 0, 1, 1, 0, -1, -2, -3, -3, -2, -1, -1, -1, -1, 0, 0, 0, 0, 1, 1, 0, -1, -2, -3, -4, -6, -8, -10],
+      speech:  [-22, -20, -18, -15, -12, -9, -6, -3, -2, -2, -3, -3, -2, -1, 0, 0, 0, 0, 1, 1, 2, 2, 2, 1, 0, -2, -4, -6, -9, -12, -15],
+      flat:    new Array(31).fill(0)
+    };
+
+    const RTA_PRESETS = {
+      muddy: {
+        label: 'Sample: Muddy Room (200–400 Hz buildup)',
+        values: [-8, -6, -3, 1, 3, 4, 3, 2, 3, 5, 7, 8, 7, 5, 3, 1, 0, -1, -1, -2, -2, -2, -3, -3, -4, -5, -6, -7, -8, -10, -12]
+      },
+      feedback: {
+        label: 'Sample: Feedback Ringing @ 2.5 kHz',
+        values: [-12, -10, -7, -4, -2, 0, 0, -1, -2, -2, -3, -3, -2, -1, -1, -1, 0, 0, 1, 2, 3, 11, 4, 1, -1, -2, -3, -5, -7, -9, -11]
+      },
+      harsh: {
+        label: 'Sample: Harsh & Thin Sanctuary',
+        values: [-16, -15, -13, -10, -8, -6, -5, -4, -4, -4, -4, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 6, 5, 4, 3, 2, 0, -2, -4, -7]
+      },
+      balanced: {
+        label: 'Sample: Balanced Worship Mix',
+        values: [-10, -8, -5, -2, 0, 1, 1, 0, -1, -2, -3, -3, -2, -1, -1, -1, -1, 0, 0, 0, 0, 1, 1, 0, -1, -2, -3, -4, -6, -8, -10]
+      }
+    };
+
+    let rtaBands = [...RTA_PRESETS.muddy.values];
+    let rtaPeaks = [...rtaBands];
+    let rtaPeakHold = false;
+    let rtaTargetKey = 'worship';
+    let rtaSelectedBand = null;
+    let rtaMicActive = false;
+    let rtaMicStream = null;
+    let rtaAnalyser = null;
+    let rtaAnimId = null;
+    let rtaSuggestionMemory = new Map();
+    let rtaLastSuggestRender = 0;
+    const RTA_HOLD_MS = 6000;
+
+    function getX32EqBand(hz) {
+      if (hz < 100) return 'HPF (High-Pass Filter)';
+      if (hz <= 315) return 'X32 Band 1 (Low)';
+      if (hz <= 1250) return 'X32 Band 2 (Low-Mid)';
+      if (hz <= 4000) return 'X32 Band 3 (High-Mid)';
+      return 'X32 Band 4 (High)';
+    }
+
+    function formatHz(hz) {
+      return hz >= 1000 ? `${(hz / 1000).toFixed(hz % 1000 === 0 ? 0 : 1)}k` : `${hz}`;
+    }
+
+    function showRtaStatus(msg, type = 'info') {
+      const el = document.getElementById('rta-status-banner');
+      el.classList.remove('hidden', 'bg-sky-500/10', 'border-sky-500/30', 'text-sky-200', 'bg-rose-500/10', 'border-rose-500/30', 'text-rose-200', 'bg-emerald-500/10', 'border-emerald-500/30', 'text-emerald-200');
+      if (type === 'error') {
+        el.classList.add('bg-rose-500/10', 'border-rose-500/30', 'text-rose-200');
+      } else if (type === 'success') {
+        el.classList.add('bg-emerald-500/10', 'border-emerald-500/30', 'text-emerald-200');
+      } else {
+        el.classList.add('bg-sky-500/10', 'border-sky-500/30', 'text-sky-200');
+      }
+      el.textContent = msg;
+    }
+
+    async function toggleRtaMic() {
+      const btn = document.getElementById('btn-rta-mic');
+      if (rtaMicActive) {
+        stopRtaMic();
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showRtaStatus('Live microphone capture is not supported in this browser view. Use "Import CSV / TXT" or the sample curves below.', 'error');
+        return;
+      }
+      try {
+        ensureAudioCtx();
+        rtaMicStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+        const src = audioCtx.createMediaStreamSource(rtaMicStream);
+        rtaAnalyser = audioCtx.createAnalyser();
+        rtaAnalyser.fftSize = 4096;
+        rtaAnalyser.smoothingTimeConstant = 0.78;
+        src.connect(rtaAnalyser);
+        rtaMicActive = true;
+        btn.innerHTML = '<i data-lucide="mic-off" class="w-4 h-4"></i><span>Stop Live RTA</span>';
+        btn.classList.remove('bg-sky-500', 'hover:bg-sky-400', 'text-slate-950');
+        btn.classList.add('bg-rose-500', 'hover:bg-rose-400', 'text-white');
+        document.getElementById('rta-source-label').textContent = 'Live Mic / Line-In Input (Active)';
+        showRtaStatus('Live RTA connected! Play music or pink noise in your room to see real-time EQ suggestions.', 'success');
+        lucide.createIcons();
+        updateLiveRtaLoop();
+      } catch (err) {
+        showRtaStatus('Microphone access was blocked or unavailable in this preview. You can still import a .csv/.txt export from REW/Smaart or test with the sample curves.', 'error');
+      }
+    }
+
+    function stopRtaMic() {
+      rtaMicActive = false;
+      cancelAnimationFrame(rtaAnimId);
+      if (rtaMicStream) {
+        rtaMicStream.getTracks().forEach((t) => t.stop());
+        rtaMicStream = null;
+      }
+      const btn = document.getElementById('btn-rta-mic');
+      btn.innerHTML = '<i data-lucide="mic" class="w-4 h-4"></i><span>Start Live Mic / Line RTA</span>';
+      btn.classList.remove('bg-rose-500', 'hover:bg-rose-400', 'text-white');
+      btn.classList.add('bg-sky-500', 'hover:bg-sky-400', 'text-slate-950');
+      lucide.createIcons();
+    }
+
+    function updateLiveRtaLoop() {
+      if (!rtaMicActive || !rtaAnalyser || !audioCtx) return;
+      const bins = new Float32Array(rtaAnalyser.frequencyBinCount);
+      rtaAnalyser.getFloatFrequencyData(bins);
+      const nyquist = audioCtx.sampleRate / 2;
+
+      for (let i = 0; i < ISO_BANDS.length; i++) {
+        const fc = ISO_BANDS[i];
+        const lowF = fc / Math.pow(2, 1 / 6);
+        const highF = fc * Math.pow(2, 1 / 6);
+        const startBin = Math.max(1, Math.floor((lowF / nyquist) * bins.length));
+        const endBin = Math.min(bins.length - 1, Math.ceil((highF / nyquist) * bins.length));
+        let maxDb = -100;
+        for (let b = startBin; b <= endBin; b++) {
+          if (bins[b] > maxDb) maxDb = bins[b];
+        }
+        // Normalize around -45 dBFS = 0 dB relative
+        const rel = Math.max(-24, Math.min(18, maxDb + 45));
+        rtaBands[i] = rtaBands[i] * 0.65 + rel * 0.35;
+        if (rtaPeakHold) {
+          rtaPeaks[i] = Math.max(rtaPeaks[i], rtaBands[i]);
+        } else {
+          rtaPeaks[i] = rtaBands[i];
+        }
+      }
+
+      drawRtaCanvas();
+      const nowMs = Date.now();
+      if (nowMs - rtaLastSuggestRender > 350) {
+        analyzeRtaAndSuggest(true);
+        rtaLastSuggestRender = nowMs;
+      }
+      rtaAnimId = requestAnimationFrame(updateLiveRtaLoop);
+    }
+
+    function parseRtaCsv(text, filename) {
+      const lines = text.split(/\r?\n/);
+      const pairs = [];
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed.startsWith('#') || trimmed.startsWith('*') || /^[a-zA-Z]/.test(trimmed)) continue;
+        const parts = trimmed.split(/[,;\t\s]+/);
+        if (parts.length >= 2) {
+          const f = parseFloat(parts[0]);
+          const db = parseFloat(parts[1]);
+          if (!isNaN(f) && !isNaN(db) && f >= 15 && f <= 22000) {
+            pairs.push({ f, db });
+          }
+        }
+      }
+      if (pairs.length < 5) {
+        showRtaStatus('Could not find enough "Frequency, dB" rows in that file. Expected 2 columns (e.g. 250, -3.5).', 'error');
+        return;
+      }
+      if (rtaMicActive) stopRtaMic();
+
+      // Map imported points to nearest 31 ISO bands and center around median
+      const mapped = ISO_BANDS.map((fc) => {
+        let best = pairs[0];
+        let minDist = Math.abs(Math.log10(pairs[0].f) - Math.log10(fc));
+        for (const p of pairs) {
+          const d = Math.abs(Math.log10(p.f) - Math.log10(fc));
+          if (d < minDist) {
+            minDist = d;
+            best = p;
+          }
+        }
+        return best.db;
+      });
+
+      const sorted = [...mapped].sort((a, b) => a - b);
+      const median = sorted[Math.floor(sorted.length / 2)];
+      rtaBands = mapped.map((v) => Math.max(-24, Math.min(18, v - median)));
+      rtaPeaks = [...rtaBands];
+      document.getElementById('rta-source-label').textContent = `Imported: ${filename} (${pairs.length} pts)`;
+      showRtaStatus(`Loaded ${pairs.length} frequency points from ${filename} and centered relative level.`, 'success');
+      drawRtaCanvas();
+      analyzeRtaAndSuggest();
+    }
+
+    function drawRtaCanvas() {
+      const canvas = document.getElementById('rta-canvas');
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(300, Math.floor(rect.width));
+      const h = Math.max(200, Math.floor(rect.height));
+      if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const padL = 28;
+      const padR = 10;
+      const padT = 14;
+      const padB = 24;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const target = RTA_TARGETS[rtaTargetKey];
+
+      const dbToY = (db) => {
+        const clamped = Math.max(-24, Math.min(16, db));
+        return padT + ((16 - clamped) / 40) * plotH;
+      };
+
+      // Horizontal dB grid
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1;
+      ctx.fillStyle = '#64748b';
+      ctx.font = '10px Inter, sans-serif';
+      ctx.textAlign = 'right';
+      [-18, -12, -6, 0, 6, 12].forEach((db) => {
+        const y = dbToY(db);
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(w - padR, y);
+        ctx.stroke();
+        ctx.fillText(`${db > 0 ? '+' : ''}${db}`, padL - 5, y + 3);
+      });
+
+      const barSlot = plotW / ISO_BANDS.length;
+      const barW = Math.max(3, barSlot - 3);
+
+      // Draw bars
+      ISO_BANDS.forEach((hz, i) => {
+        const val = rtaBands[i];
+        const diff = val - target[i];
+        const x = padL + i * barSlot + 1.5;
+        const yTop = dbToY(val);
+        const yBot = padT + plotH;
+
+        let color = '#38bdf8';
+        if (diff >= 5.5) color = '#f43f5e';
+        else if (diff >= 3) color = '#f59e0b';
+        else if (diff <= -4) color = '#6366f1';
+
+        if (rtaSelectedBand === i) {
+          ctx.fillStyle = 'rgba(255,255,255,0.08)';
+          ctx.fillRect(x - 1, padT, barW + 2, plotH);
+        }
+
+        ctx.fillStyle = color;
+        ctx.fillRect(x, yTop, barW, Math.max(2, yBot - yTop));
+
+        if (rtaPeakHold) {
+          const py = dbToY(rtaPeaks[i]);
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillRect(x, py - 2, barW, 2);
+        }
+
+        // X labels every 3rd band
+        if (i % 3 === 0) {
+          ctx.fillStyle = '#64748b';
+          ctx.textAlign = 'center';
+          ctx.fillText(formatHz(hz), x + barW / 2, h - 6);
+        }
+      });
+
+      // Draw Target Curve overlay
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ISO_BANDS.forEach((_, i) => {
+        const x = padL + i * barSlot + barSlot / 2;
+        const y = dbToY(target[i]);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    function analyzeRtaAndSuggest(isLive = false) {
+      const target = RTA_TARGETS[rtaTargetKey];
+      const diffs = rtaBands.map((v, i) => v - target[i]);
+      const now = Date.now();
+      const currentFindings = [];
+
+      // 1. Sub rumble check (< 100 Hz)
+      let subPeakIdx = 0;
+      for (let i = 0; i < 7; i++) {
+        if (diffs[i] > diffs[subPeakIdx]) subPeakIdx = i;
+      }
+      const subMax = diffs[subPeakIdx];
+      if (subMax > 3.5) {
+        const peakHz = ISO_BANDS[subPeakIdx];
+        currentFindings.push({
+          key: 'sub_hpf',
+          priority: 'High',
+          badge: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+          eqBand: 'HPF (High-Pass Filter)',
+          peakHz,
+          peakDiff: subMax,
+          title: 'Engage / Raise High-Pass Filter (HPF)',
+          move: rtaTargetKey === 'speech' ? 'HPF 130–150 Hz' : 'HPF 90–110 Hz (non-bass)',
+          reason: `Peaked at ${formatHz(peakHz)} Hz (+${subMax.toFixed(1)} dB above target), eating headroom and muddying vocals.`
+        });
+      }
+
+      // 2. Narrow feedback spikes
+      for (let i = 3; i < ISO_BANDS.length - 2; i++) {
+        const d = diffs[i];
+        if (d >= 4.5 && rtaBands[i] - rtaBands[i - 1] >= 3.5 && rtaBands[i] - rtaBands[i + 1] >= 3.5) {
+          const cut = Math.min(7, Math.max(3, Math.round(d * 0.75)));
+          const peakHz = ISO_BANDS[i];
+          currentFindings.push({
+            key: `spike_${peakHz}`,
+            priority: 'Feedback Risk',
+            badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+            eqBand: getX32EqBand(peakHz),
+            peakHz,
+            peakDiff: d,
+            title: `Narrow Cut @ ${formatHz(peakHz)} Hz`,
+            move: `-${cut} dB (Q = 5.0)`,
+            reason: `Sharp spike peaked at ${formatHz(peakHz)} Hz (+${d.toFixed(1)} dB above target). Likely ringing or room resonance.`
+          });
+        }
+      }
+
+      // 3. Broad tonal regions
+      const regions = [
+        { key: 'mud', name: 'Low-Mid Mud', range: [9, 13], q: 'Q = 1.4', note: 'Clears room boom & boxiness' },
+        { key: 'nasal', name: 'Upper-Mid / Nasal', range: [14, 18], q: 'Q = 1.8', note: 'Reduces megaphone / honky tone' },
+        { key: 'harsh', name: 'Harshness / Ear Bite', range: [19, 23], q: 'Q = 2.0', note: 'Relieves listener fatigue & opens vocal space' },
+        { key: 'sib', name: 'Sibilance / Brightness', range: [24, 27], q: 'High Shelf / Q = 1.5', note: 'Tames sharp S sounds & cymbal splash' }
+      ];
+
+      regions.forEach((reg) => {
+        let sum = 0;
+        let peakIdx = reg.range[0];
+        for (let i = reg.range[0]; i <= reg.range[1]; i++) {
+          sum += diffs[i];
+          if (diffs[i] > diffs[peakIdx]) peakIdx = i;
+        }
+        const avg = sum / (reg.range[1] - reg.range[0] + 1);
+        const peakHz = ISO_BANDS[peakIdx];
+        const peakDiff = diffs[peakIdx];
+        if (avg >= 2.8) {
+          const cut = Math.min(6, Math.max(2, Math.round(avg)));
+          currentFindings.push({
+            key: `reg_${reg.key}`,
+            priority: 'Tone',
+            badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+            eqBand: getX32EqBand(peakHz),
+            peakHz,
+            peakDiff,
+            title: `Cut ${reg.name} @ ${formatHz(peakHz)} Hz`,
+            move: `-${cut} dB (${reg.q})`,
+            reason: `${reg.note} — peaked at ${formatHz(peakHz)} Hz (+${peakDiff.toFixed(1)} dB above target).`
+          });
+        } else if (avg <= -3.5 && reg.name === 'Harshness / Ear Bite') {
+          currentFindings.push({
+            key: `reg_${reg.key}_boost`,
+            priority: 'Clarity',
+            badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+            eqBand: getX32EqBand(peakHz),
+            peakHz,
+            peakDiff,
+            title: `Gentle Presence Boost @ ${formatHz(peakHz)} Hz`,
+            move: `+2 dB (Q = 1.2)`,
+            reason: `Upper mids dipped (${avg.toFixed(1)} dB avg). A small lift helps lyrics cut through.`
+          });
+        }
+      });
+
+      if (!isLive) {
+        rtaSuggestionMemory.clear();
+      }
+
+      // Merge current findings into memory with peak tracking & 6s hold
+      currentFindings.forEach((f) => {
+        const existing = rtaSuggestionMemory.get(f.key);
+        if (existing) {
+          const keepPeak = existing.peakDiff > f.peakDiff && now - existing.lastSeen < RTA_HOLD_MS;
+          rtaSuggestionMemory.set(f.key, {
+            ...f,
+            peakHz: keepPeak ? existing.peakHz : f.peakHz,
+            peakDiff: keepPeak ? existing.peakDiff : f.peakDiff,
+            lastSeen: now,
+            isActiveNow: true
+          });
+        } else {
+          rtaSuggestionMemory.set(f.key, { ...f, lastSeen: now, isActiveNow: true });
+        }
+      });
+
+      // Prune expired items and mark held items
+      const activeKeys = new Set(currentFindings.map((f) => f.key));
+      for (const [k, item] of rtaSuggestionMemory.entries()) {
+        if (!activeKeys.has(k)) {
+          if (now - item.lastSeen > RTA_HOLD_MS) {
+            rtaSuggestionMemory.delete(k);
+          } else {
+            item.isActiveNow = false;
+          }
+        }
+      }
+
+      const suggestions = Array.from(rtaSuggestionMemory.values()).sort((a, b) => b.peakDiff - a.peakDiff);
+      const listEl = document.getElementById('rta-suggestions-list');
+      const healthEl = document.getElementById('rta-health-badge');
+
+      if (suggestions.length === 0) {
+        healthEl.textContent = 'Well Balanced';
+        healthEl.className = 'px-3 py-1 rounded-full text-xs font-bold border bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+        listEl.innerHTML = `
+          <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-4 text-sm text-emerald-200 flex items-center gap-3">
+            <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400 shrink-0"></i>
+            <span>Your spectrum closely matches the selected target curve! No major EQ cuts needed—just fine-tune faders by ear.</span>
+          </div>
+        `;
+      } else {
+        const hasFeedback = suggestions.some((s) => s.priority === 'Feedback Risk');
+        healthEl.textContent = hasFeedback ? 'Feedback Spike Detected' : `${suggestions.length} EQ Moves Suggested`;
+        healthEl.className = hasFeedback
+          ? 'px-3 py-1 rounded-full text-xs font-bold border bg-rose-500/15 text-rose-300 border-rose-500/30'
+          : 'px-3 py-1 rounded-full text-xs font-bold border bg-amber-500/15 text-amber-300 border-amber-500/30';
+
+        listEl.innerHTML = suggestions
+          .map((s) => {
+            const heldSec = Math.max(1, Math.ceil((RTA_HOLD_MS - (now - s.lastSeen)) / 1000));
+            const statusTag = isLive
+              ? s.isActiveNow
+                ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">LIVE</span>'
+                : `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">HELD ${heldSec}s</span>`
+              : '';
+            return `
+            <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full border ${s.badge}">${s.priority}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">${s.eqBand}</span>
+                  ${statusTag}
+                  <span class="text-sm font-bold text-white">${s.title}</span>
+                </div>
+                <p class="text-xs text-slate-400">${s.reason}</p>
+              </div>
+              <div class="self-start sm:self-center text-right shrink-0">
+                <span class="inline-block px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-amber-300 font-mono text-xs font-bold whitespace-nowrap">${s.move}</span>
+                <div class="text-[10px] text-slate-400 mt-1 font-mono">Peak: ${formatHz(s.peakHz)} Hz (${s.peakDiff > 0 ? '+' : ''}${s.peakDiff.toFixed(1)} dB)</div>
+              </div>
+            </div>`;
+          })
+          .join('');
+      }
+      lucide.createIcons();
+    }
+
+
+    // ==================== PLANNING CENTER SERVICES & USER PROFILES ====================
+    let userProfiles = {
+      'Default FOH': { notes: 'Keep Mic 1 (Lead) +2 dB @ 3.5 kHz; cut 266 Hz on Lapel mic; keep Guitar 1 muted in LR until needed.', org: '', proxy: '' },
+      'Lead Tech': { notes: 'Run RTA check on Ch 30 (+48V) during soundcheck; verify Mac Mini DVS Tx 1-2 to Streaming PC.', org: '', proxy: '' },
+      'Sunday Team A': { notes: 'Warm low-mid cut on Keys & Acoustic; keep P16 pre-fader.', org: '', proxy: '' },
+      'Sunday Team B': { notes: 'Slight boost at 60 Hz on Kick; check Lapel mic Gate OFF for sermon.', org: '', proxy: '' }
+    };
+    let activeProfileName = 'Default FOH';
+    try {
+      const savedProfiles = localStorage.getItem('sanctuarymix_profiles_v1');
+      if (savedProfiles) userProfiles = { ...userProfiles, ...JSON.parse(savedProfiles) };
+      const savedActive = localStorage.getItem('sanctuarymix_active_profile');
+      if (savedActive && userProfiles[savedActive]) activeProfileName = savedActive;
+    } catch (e) {}
+
+    let pcoPlan = {
+      title: 'Sunday Morning Worship',
+      date: 'Sample PCO Schedule',
+      roster: [
+        { role: 'Mic 1 (Lead Vocal)', person: 'Sarah M.', ch: 'Ch 17 (Mic 1)', notes: 'Needs +2 dB @ 3.5 kHz, gentle de-ess' },
+        { role: 'Mic 2 (Backing Vocal 1)', person: 'Marcus T.', ch: 'Ch 18 (Mic 2)', notes: 'HPF 140 Hz, sit -3 dB below Lead' },
+        { role: 'Mic 3 (Backing Vocal 2)', person: 'Elena R.', ch: 'Ch 19 (Mic 3)', notes: 'HPF 140 Hz, soft blend' },
+        { role: 'Mic 4 (Backing Vocal 3)', person: 'David L.', ch: 'Ch 20 (Mic 4)', notes: 'HPF 140 Hz, warm low-mid cut' },
+        { role: 'Pastor (Lapel Mic)', person: 'Pastor John', ch: 'Ch 31 (Lapel)', notes: 'Gate OFF, cut 266 Hz' },
+        { role: 'Acoustic', person: 'Caleb W.', ch: 'Ch 11 (AES50 A11)', notes: 'Cut 250 Hz mud' },
+        { role: 'Keys', person: 'Hannah K.', ch: 'Ch 12 (AES50 A12)', notes: 'HPF 100 Hz' }
+      ],
+      cues: [
+        { item: 'Pre-Service Walk-In Music', meta: '10:15 AM • Playback (Ch 28 / Aux)', fohCue: 'Unmute Playback; keep stage mics muted', type: 'media' },
+        { item: 'Song 1: Goodness of God (Key: A)', meta: 'Lead: Sarah M. (Mic 1) + BGVs (Mic 2–4)', fohCue: 'Mic 1 Lead on top; BGVs -3 dB below', type: 'worship' },
+        { item: 'Song 2: Build My Life (Key: G)', meta: 'Acoustic + Keys Intro', fohCue: 'Give Acoustic (Ch 11) +1 dB for intro', type: 'worship' },
+        { item: 'Welcome & Announcements', meta: 'Host 1 / Host 2 (Ch 26–27)', fohCue: 'Unmute Host mic, mute Worship Vocals (Ch 17–20)', type: 'speech' },
+        { item: 'Sermon Message', meta: 'Pastor John (Ch 31 Lapel mic)', fohCue: 'MUTE all band & vocal channels; unmute Ch 31 (Gate OFF)', type: 'speech' },
+        { item: 'Closing Song & Benediction', meta: 'Full Band + Mic 1–4', fohCue: 'Unmute Band softly during prayer, bring up for final chorus', type: 'worship' }
+      ]
+    };
+
+    function renderPrelaunchProfiles() {
+      const sel = document.getElementById('user-profile-select');
+      const notesEl = document.getElementById('user-mix-notes');
+      const orgEl = document.getElementById('prelaunch-pco-org');
+      const proxyEl = document.getElementById('prelaunch-pco-proxy');
+      const hdrLbl = document.getElementById('header-volunteer-label');
+      if (!sel) return;
+
+      sel.innerHTML = Object.keys(userProfiles)
+        .map((name) => `<option value="${name}" ${name === activeProfileName ? 'selected' : ''}>${name}</option>`)
+        .join('');
+
+      const prof = userProfiles[activeProfileName] || { notes: '', org: '', proxy: '' };
+      notesEl.value = prof.notes || '';
+      orgEl.value = prof.org || '';
+      proxyEl.value = prof.proxy || '';
+      if (hdrLbl) hdrLbl.textContent = activeProfileName;
+    }
+
+    function saveActiveProfile() {
+      const notesEl = document.getElementById('user-mix-notes');
+      const orgEl = document.getElementById('prelaunch-pco-org');
+      const proxyEl = document.getElementById('prelaunch-pco-proxy');
+      userProfiles[activeProfileName] = {
+        notes: notesEl.value,
+        org: orgEl.value.trim(),
+        proxy: proxyEl.value.trim()
+      };
+      try {
+        localStorage.setItem('sanctuarymix_profiles_v1', JSON.stringify(userProfiles));
+        localStorage.setItem('sanctuarymix_active_profile', activeProfileName);
+      } catch (e) {}
+      const hdrLbl = document.getElementById('header-volunteer-label');
+      if (hdrLbl) hdrLbl.textContent = activeProfileName;
+    }
+
+    function renderPrelaunchMicAssignments() {
+      const box = document.getElementById('prelaunch-mic-assignments');
+      if (!box) return;
+      const vocalRoles = pcoPlan.roster.filter((r) => r.ch.includes('Mic') || r.role.toLowerCase().includes('lead') || r.role.toLowerCase().includes('backing') || r.role.toLowerCase().includes('bgv'));
+      box.innerHTML = vocalRoles
+        .slice(0, 4)
+        .map(
+          (r) => `
+          <div class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2">
+            <div class="text-[10px] font-bold text-sky-400 uppercase">${r.ch}</div>
+            <div class="text-xs font-semibold text-white truncate">${r.person}</div>
+            <div class="text-[10px] text-slate-400 truncate">${r.role}</div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function renderPcoPlan() {
+      const titleEl = document.getElementById('pco-plan-title');
+      const dateEl = document.getElementById('pco-plan-date');
+      const cueList = document.getElementById('pco-cue-list');
+      const rosterList = document.getElementById('pco-roster-list');
+      renderPrelaunchMicAssignments();
+      if (!cueList || !rosterList) return;
+
+      titleEl.textContent = pcoPlan.title;
+      dateEl.textContent = pcoPlan.date;
+
+      cueList.innerHTML = pcoPlan.cues
+        .map((c, idx) => {
+          const pill =
+            c.type === 'speech'
+              ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+              : c.type === 'media'
+              ? 'bg-sky-500/15 text-sky-300 border-sky-500/30'
+              : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+          return `
+            <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold text-white">${idx + 1}. ${c.item}</div>
+                <div class="text-[11px] text-slate-400">${c.meta}</div>
+              </div>
+              <span class="self-start sm:self-center px-2 py-1 rounded text-[11px] font-medium border ${pill}">${c.fohCue}</span>
+            </div>
+          `;
+        })
+        .join('');
+
+      rosterList.innerHTML = pcoPlan.roster
+        .map(
+          (r) => `
+          <div class="bg-slate-900/90 border border-slate-800 rounded-lg px-3 py-2 flex items-center justify-between gap-2 text-xs">
+            <div>
+              <span class="font-semibold text-white">${r.role}</span>
+              <span class="text-slate-400"> • ${r.person}</span>
+              ${r.notes ? `<div class="text-[10px] text-slate-400">${r.notes}</div>` : ''}
+            </div>
+            <span class="font-mono text-[11px] text-sky-400 shrink-0">${r.ch}</span>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function syncPcoRosterToX32() {
+      pcoPlan.roster.forEach((r) => {
+        const roleLow = r.role.toLowerCase();
+        let targetCh = null;
+        if (roleLow.includes('mic 1') || roleLow.includes('lead')) targetCh = 'Ch 17';
+        else if (roleLow.includes('mic 2') || roleLow.includes('bgv 1') || roleLow.includes('backing vocal 1')) targetCh = 'Ch 18';
+        else if (roleLow.includes('mic 3') || roleLow.includes('bgv 2') || roleLow.includes('backing vocal 2')) targetCh = 'Ch 19';
+        else if (roleLow.includes('mic 4') || roleLow.includes('bgv 3') || roleLow.includes('backing vocal 3')) targetCh = 'Ch 20';
+        else if (roleLow.includes('pastor') || roleLow.includes('lapel')) targetCh = 'Ch 31';
+        else if (roleLow.includes('acoustic')) targetCh = 'Ch 11';
+        else if (roleLow.includes('key')) targetCh = 'Ch 12';
+        else if (roleLow.includes('bass')) targetCh = 'Ch 08';
+        else if (roleLow.includes('guitar')) targetCh = 'Ch 09';
+
+        const match = targetCh ? x32Patch.find((p) => p.ch === targetCh) : null;
+        if (match) {
+          const base = match.name.split(' (')[0];
+          const tag = roleLow.includes('lead') ? `Lead: ${r.person}` : roleLow.includes('backing') || roleLow.includes('bgv') ? `BGV: ${r.person}` : r.person;
+          match.name = `${base} (${tag})`;
+        }
+      });
+      renderX32Patch();
+      showToast('Synced PCO Mic 1 (Lead) & BGVs to X32 Patch');
+    }
+
+    function parsePcoText(text, sourceName = 'Pasted PCO Plan') {
+      const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const newRoster = [];
+      const newCues = [];
+
+      for (const line of lines) {
+        if (line === '---') continue;
+        const roleMatch = line.match(/^(Mic\s*1(?:\s*\(Lead\))?|Lead Vocal|Mic\s*2|Mic\s*3|Mic\s*4|BGV\s*\d*|Backing Vocal\s*\d*|Vocal\s*\d*|Pastor|Speaker|Acoustic(?: Guitar)?|Electric(?: Guitar)?|Guitar\s*1|Bass(?: Guitar)?|Keys?|Piano|Drums)\s*[:\-]\s*(.+)$/i);
+        if (roleMatch) {
+          const role = roleMatch[1].trim();
+          const person = roleMatch[2].trim();
+          let ch = 'X32';
+          const rl = role.toLowerCase();
+          if (rl.includes('mic 1') || rl.includes('lead')) ch = 'Ch 17 (Mic 1)';
+          else if (rl.includes('mic 2') || rl.includes('bgv 1') || rl.includes('backing vocal 1')) ch = 'Ch 18 (Mic 2)';
+          else if (rl.includes('mic 3') || rl.includes('bgv 2') || rl.includes('backing vocal 2')) ch = 'Ch 19 (Mic 3)';
+          else if (rl.includes('mic 4') || rl.includes('bgv 3') || rl.includes('backing vocal 3')) ch = 'Ch 20 (Mic 4)';
+          else if (rl.includes('pastor') || rl.includes('speaker')) ch = 'Ch 31 (Lapel)';
+          else if (rl.includes('acoustic')) ch = 'Ch 11 (AES50 A11)';
+          else if (rl.includes('guitar')) ch = 'Ch 09 (AES50 A9)';
+          else if (rl.includes('bass')) ch = 'Ch 08 (AES50 A8)';
+          else if (rl.includes('key') || rl.includes('piano')) ch = 'Ch 12 (AES50 A12)';
+          newRoster.push({ role, person, ch, notes: '' });
+          continue;
+        }
+
+        const cleanItem = line.replace(/^\d+[.)]\s*/, '').replace(/,/g, ' • ');
+        const low = cleanItem.toLowerCase();
+        let type = 'worship';
+        let fohCue = 'Mic 1 Lead on top; BGVs -3 dB below';
+        if (low.includes('sermon') || low.includes('message') || low.includes('pastor') || low.includes('announcement') || low.includes('welcome') || low.includes('prayer')) {
+          type = 'speech';
+          fohCue = 'Mute band/vocals; unmute Lapel/Host mic';
+        } else if (low.includes('video') || low.includes('countdown') || low.includes('pre-service') || low.includes('walk-in')) {
+          type = 'media';
+          fohCue = 'Unmute Playback (Ch 28); mute stage mics';
+        }
+        newCues.push({ item: cleanItem, meta: sourceName, fohCue, type });
+      }
+
+      if (newRoster.length > 0) pcoPlan.roster = newRoster;
+      if (newCues.length > 0) pcoPlan.cues = newCues;
+      pcoPlan.date = sourceName;
+      renderPcoPlan();
+      syncPcoRosterToX32();
+    }
+
+    function enterFohConsole() {
+      saveActiveProfile();
+      tonesUnlocked = !document.getElementById('pref-headphones-lock').checked;
+      updateToneLockUI();
+      document.getElementById('prelaunch-settings').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const meter = document.getElementById('master-meter');
+      for (let i = 0; i < 12; i++) {
+        const color = i < 7 ? 'bg-emerald-400' : i < 10 ? 'bg-amber-400' : 'bg-rose-500';
+        const seg = document.createElement('span');
+        seg.className = `led-segment w-2 h-4 rounded-sm ${color}`;
+        seg.style.opacity = '0.2';
+        meter.appendChild(seg);
+      }
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('btn-quick-panic').addEventListener('click', () => {
+        switchTab('fixer');
+        selectedSourceFilter = 'all';
+        document.getElementById('fixer-source-select').value = 'all';
+        selectedSymptomId = 'feedback';
+        renderSymptomGrid();
+        renderFixerResult();
+        showToast('Jumped to Feedback SOS triage');
+      });
+
+      document.getElementById('fixer-source-select').addEventListener('change', (e) => {
+        selectedSourceFilter = e.target.value;
+        renderSymptomGrid();
+        renderFixerResult();
+      });
+
+      document.getElementById('btn-stop-tone').addEventListener('click', stopRefTone);
+      document.getElementById('btn-toggle-tone-lock').addEventListener('click', () => {
+        tonesUnlocked = !tonesUnlocked;
+        if (!tonesUnlocked) stopRefTone();
+        updateToneLockUI();
+        showToast(tonesUnlocked ? 'Reference tones unlocked (headphones confirmed)' : 'Reference tones safe-locked');
+      });
+      document.getElementById('btn-hp-cancel').addEventListener('click', () => {
+        pendingToneHz = null;
+        const modal = document.getElementById('headphone-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      });
+      document.getElementById('btn-hp-confirm').addEventListener('click', () => {
+        tonesUnlocked = true;
+        updateToneLockUI();
+        const modal = document.getElementById('headphone-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        if (pendingToneHz !== null) {
+          const hz = pendingToneHz;
+          pendingToneHz = null;
+          playRefTone(hz);
+        }
+      });
+
+      document.getElementById('btn-sim-play').addEventListener('click', toggleSimPlay);
+      document.getElementById('btn-sim-reset').addEventListener('click', () => {
+        simState = JSON.parse(JSON.stringify(SIM_CHALLENGES[currentChallenge].init));
+        renderSimulatorChannels();
+        applySimAudioParams();
+        updateChallengeScore();
+        showToast('Mix reset to starting positions');
+      });
+
+      document.getElementById('sim-challenge-select').addEventListener('change', (e) => {
+        currentChallenge = e.target.value;
+        const chObj = SIM_CHALLENGES[currentChallenge];
+        simState = JSON.parse(JSON.stringify(chObj.init));
+        const banner = document.getElementById('sim-challenge-banner');
+        if (currentChallenge === 'free') {
+          banner.classList.add('hidden');
+        } else {
+          banner.classList.remove('hidden');
+          document.getElementById('sim-challenge-desc').textContent = chObj.desc;
+        }
+        renderSimulatorChannels();
+        applySimAudioParams();
+        updateChallengeScore();
+      });
+
+      document.getElementById('btn-sim-hint').addEventListener('click', () => {
+        showToast(SIM_CHALLENGES[currentChallenge].hint);
+      });
+
+      document.getElementById('btn-reset-checklist').addEventListener('click', () => {
+        checklistState = {};
+        try {
+          localStorage.removeItem('sanctuarymix_checklist_v1');
+        } catch (e) {}
+        renderChecklist();
+        showToast('Checklist cleared for next Sunday');
+      });
+
+      renderSymptomGrid();
+      renderFixerResult();
+      renderFreqMap();
+      renderChannelList();
+      renderChannelDetail();
+      renderSimulatorChannels();
+      renderChecklist();
+      renderPcoPlan();
+      renderPrelaunchProfiles();
+
+      document.getElementById('btn-enter-console').addEventListener('click', enterFohConsole);
+      document.getElementById('btn-skip-to-app').addEventListener('click', enterFohConsole);
+      document.getElementById('btn-open-settings').addEventListener('click', () => {
+        document.getElementById('app-shell').classList.add('hidden');
+        document.getElementById('prelaunch-settings').classList.remove('hidden');
+        renderPrelaunchProfiles();
+        renderPrelaunchMicAssignments();
+        lucide.createIcons();
+      });
+
+      document.getElementById('user-profile-select').addEventListener('change', (e) => {
+        saveActiveProfile();
+        activeProfileName = e.target.value;
+        renderPrelaunchProfiles();
+      });
+
+      document.getElementById('btn-add-profile').addEventListener('click', () => {
+        const name = document.getElementById('user-new-profile').value.trim();
+        if (!name) {
+          showToast('Enter a volunteer name first');
+          return;
+        }
+        if (!userProfiles[name]) {
+          userProfiles[name] = { notes: '', org: '', proxy: '' };
+        }
+        activeProfileName = name;
+        document.getElementById('user-new-profile').value = '';
+        saveActiveProfile();
+        renderPrelaunchProfiles();
+        showToast(`Added profile: ${name}`);
+      });
+
+      document.getElementById('btn-save-profile').addEventListener('click', () => {
+        saveActiveProfile();
+        showToast(`Saved mix notes for ${activeProfileName}`);
+      });
+
+      document.getElementById('btn-prelaunch-pco-sample').addEventListener('click', () => {
+        pcoPlan.date = 'Loaded Sample PCO Schedule';
+        renderPcoPlan();
+        syncPcoRosterToX32();
+      });
+
+      document.getElementById('btn-prelaunch-pco-sync').addEventListener('click', async () => {
+        saveActiveProfile();
+        const proxy = document.getElementById('prelaunch-pco-proxy').value.trim();
+        if (proxy && proxy.startsWith('https://')) {
+          try {
+            const res = await fetch(proxy);
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            if (data.title) pcoPlan.title = data.title;
+            if (data.date) pcoPlan.date = data.date;
+            if (Array.isArray(data.cues)) pcoPlan.cues = data.cues;
+            if (Array.isArray(data.roster)) pcoPlan.roster = data.roster;
+            renderPcoPlan();
+            syncPcoRosterToX32();
+            return;
+          } catch (err) {
+            showToast(`PCO Proxy error: ${err.message}`);
+            return;
+          }
+        }
+        syncPcoRosterToX32();
+      });
+
+      document.getElementById('prelaunch-pco-csv').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => parsePcoText(ev.target.result, file.name);
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-pco-toggle-import').addEventListener('click', () => {
+        document.getElementById('pco-import-drawer').classList.toggle('hidden');
+      });
+
+      document.getElementById('btn-pco-sample').addEventListener('click', () => {
+        pcoPlan.date = 'Loaded Sample PCO Plan';
+        renderPcoPlan();
+        syncPcoRosterToX32();
+      });
+
+      document.getElementById('btn-pco-parse').addEventListener('click', () => {
+        const txt = document.getElementById('pco-paste-box').value.trim();
+        if (!txt) {
+          showToast('Paste a Planning Center schedule or roster first');
+          return;
+        }
+        parsePcoText(txt, 'Pasted PCO Plan');
+        document.getElementById('pco-import-drawer').classList.add('hidden');
+      });
+
+      document.getElementById('pco-file-input').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => parsePcoText(ev.target.result, file.name);
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-pco-sync-x32').addEventListener('click', syncPcoRosterToX32);
+
+      document.getElementById('btn-pco-api-sync').addEventListener('click', async () => {
+        const url = document.getElementById('pco-proxy-url').value.trim();
+        if (!url || !url.startsWith('https://')) {
+          showToast('Enter a valid https:// PCO proxy URL');
+          return;
+        }
+        try {
+          const res = await fetch(url);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          if (data.title) pcoPlan.title = data.title;
+          if (data.date) pcoPlan.date = data.date;
+          if (Array.isArray(data.cues)) pcoPlan.cues = data.cues;
+          if (Array.isArray(data.roster)) pcoPlan.roster = data.roster;
+          renderPcoPlan();
+          syncPcoRosterToX32();
+          document.getElementById('pco-import-drawer').classList.add('hidden');
+        } catch (err) {
+          showToast(`PCO sync failed: ${err.message}`);
+        }
+      });
+
+      // No Signal & X32 Patch listeners
+      document.getElementById('btn-nosig-reset').addEventListener('click', () => {
+        noSigChecked = {};
+        renderNoSigSteps();
+        showToast('Signal check steps reset');
+      });
+
+      document.getElementById('x32-scn-input').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => parseX32Scene(ev.target.result, file.name);
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      renderNoSigTypes();
+      renderNoSigSteps();
+      renderX32Patch();
+
+      // Multi-Provider AI Troubleshooter listeners
+      document.getElementById('ai-provider-select').addEventListener('change', updateAiProviderUI);
+      updateAiProviderUI();
+
+      document.getElementById('btn-save-gemini-key').addEventListener('click', () => {
+        const provider = document.getElementById('ai-provider-select').value;
+        const val = document.getElementById('gemini-api-key').value.trim();
+        if (!val) {
+          showToast('Paste an API key first');
+          return;
+        }
+        try {
+          localStorage.setItem(`sanctuarymix_key_${provider}`, val);
+        } catch (e) {}
+        showToast(`Saved ${provider.toUpperCase()} API key in this browser`);
+      });
+
+      document.getElementById('btn-clear-gemini-key').addEventListener('click', () => {
+        const provider = document.getElementById('ai-provider-select').value;
+        document.getElementById('gemini-api-key').value = '';
+        try {
+          localStorage.removeItem(`sanctuarymix_key_${provider}`);
+          if (provider === 'gemini') localStorage.removeItem('sanctuarymix_gemini_key');
+        } catch (e) {}
+        showToast(`Cleared ${provider.toUpperCase()} API key`);
+      });
+
+      document.querySelectorAll('.gemini-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          document.getElementById('gemini-prompt-input').value = chip.dataset.q;
+          askGeminiX32();
+        });
+      });
+
+      document.getElementById('btn-ask-gemini').addEventListener('click', askGeminiX32);
+      document.getElementById('gemini-prompt-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') askGeminiX32();
+      });
+
+      // RTA event listeners
+      document.getElementById('btn-rta-mic').addEventListener('click', toggleRtaMic);
+      document.getElementById('btn-rta-clear-held').addEventListener('click', () => {
+        rtaSuggestionMemory.clear();
+        analyzeRtaAndSuggest(rtaMicActive);
+        showToast('Cleared held EQ suggestions');
+      });
+      document.getElementById('btn-rta-hold').addEventListener('click', () => {
+        rtaPeakHold = !rtaPeakHold;
+        if (!rtaPeakHold) rtaPeaks = [...rtaBands];
+        document.getElementById('btn-rta-hold').innerHTML = `<i data-lucide="pause" class="w-3.5 h-3.5"></i><span>Peak Hold: ${rtaPeakHold ? 'ON' : 'OFF'}</span>`;
+        lucide.createIcons();
+        drawRtaCanvas();
+      });
+
+      document.getElementById('rta-file-input').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => parseRtaCsv(ev.target.result, file.name);
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.querySelectorAll('.rta-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (rtaMicActive) stopRtaMic();
+          const key = btn.dataset.rtaPreset;
+          const p = RTA_PRESETS[key];
+          rtaBands = [...p.values];
+          rtaPeaks = [...rtaBands];
+          document.getElementById('rta-source-label').textContent = p.label;
+          showRtaStatus(`Loaded ${p.label}`, 'info');
+          drawRtaCanvas();
+          analyzeRtaAndSuggest();
+        });
+      });
+
+      document.getElementById('rta-target-select').addEventListener('change', (e) => {
+        rtaTargetKey = e.target.value;
+        drawRtaCanvas();
+        analyzeRtaAndSuggest();
+      });
+
+      const rtaCanvas = document.getElementById('rta-canvas');
+      rtaCanvas.addEventListener('click', (e) => {
+        const rect = rtaCanvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const plotW = rect.width - 38;
+        const idx = Math.max(0, Math.min(ISO_BANDS.length - 1, Math.floor(((x - 28) / plotW) * ISO_BANDS.length)));
+        rtaSelectedBand = idx;
+        const hz = formatHz(ISO_BANDS[idx]);
+        const diff = (rtaBands[idx] - RTA_TARGETS[rtaTargetKey][idx]).toFixed(1);
+        document.getElementById('rta-hover-readout').textContent = `Selected: ${hz} Hz (${diff > 0 ? '+' : ''}${diff} dB vs target)`;
+        drawRtaCanvas();
+      });
+
+      window.addEventListener('resize', () => {
+        if (activeTab === 'rta') drawRtaCanvas();
+      });
+
+      drawRtaCanvas();
+      analyzeRtaAndSuggest();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
